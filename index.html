@@ -872,7 +872,7 @@ function goFeatured(i, user){
     el.classList.remove("active"); void el.offsetWidth;
     el.classList.toggle("active", j === i); el.setAttribute("aria-selected", j === i);
   });
-  if (document.getElementById("home").classList.contains("active")) { pageAccent = games[i].color; setAccentColor(pageAccent); }
+  if (document.getElementById("home").classList.contains("active") && !document.getElementById("quickView").classList.contains("open")) { pageAccent = games[i].color; setAccentColor(pageAccent); }
   clearTimeout(featTimer);
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (!document.getElementById("featStage").classList.contains("paused") || user)
