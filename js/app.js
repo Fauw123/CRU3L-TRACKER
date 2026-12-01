@@ -364,8 +364,14 @@ function renderFeatured(){
       <img src="${esc(g.cardImage)}" alt="" loading="lazy"><span class="bar"></span>
     </button>`).join("");
   const stage = document.getElementById("featStage");
-  stage.addEventListener("pointerenter", () => { stage.classList.add("paused"); clearTimeout(featTimer); });
-  stage.addEventListener("pointerleave", () => { stage.classList.remove("paused"); goFeatured(featIdx); });
+  stage.addEventListener("pointerenter", () => { stage.classList.add("paused"); clearTimeout(featTimer); setActiveGameTheme(games[featIdx]); });
+  stage.addEventListener("pointerleave", () => { stage.classList.remove("paused"); setActiveGameTheme(null); goFeatured(featIdx); });
+  thumbs.querySelectorAll(".feat-thumb").forEach((t, i) => {
+    t.addEventListener("pointerenter", () => setActiveGameTheme(games[i]));
+    t.addEventListener("pointerleave", () => { if (stage.classList.contains("paused")) setActiveGameTheme(games[featIdx]); });
+    t.addEventListener("focus", () => setActiveGameTheme(games[i]));
+    t.addEventListener("blur", () => setActiveGameTheme(null));
+  });
   let sx = null;
   stage.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
   stage.addEventListener("touchend", e => {
@@ -382,6 +388,7 @@ function goFeatured(i, user){
     el.classList.remove("active"); void el.offsetWidth;
     el.classList.toggle("active", j === i); el.setAttribute("aria-selected", j === i);
   });
+  if (document.getElementById("featStage").classList.contains("paused")) setActiveGameTheme(games[i]);
   clearTimeout(featTimer);
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (!document.getElementById("featStage").classList.contains("paused") || user)
