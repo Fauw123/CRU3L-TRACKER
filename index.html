@@ -627,10 +627,10 @@ function hexToRgb(hex) {
   return `${(num >> 16) & 255},${(num >> 8) & 255},${num & 255}`;
 }
 
-// La identidad CRU3L es morado + negro: la interfaz siempre usa el morado.
-// El color de cada juego solo se usa dentro de su propia tarjeta (--game-color).
-function setAccentColor() {
-  const color = DEFAULT_ACCENT;
+// CRU3L es morado + negro. Solo dentro de un juego (su página o su vista rápida)
+// la interfaz toma el color de ese juego.
+function setAccentColor(hexColor) {
+  const color = hexColor || DEFAULT_ACCENT;
   document.documentElement.style.setProperty("--accent", color);
   document.documentElement.style.setProperty("--accent-rgb", hexToRgb(color));
 }
@@ -651,7 +651,6 @@ function setActiveGameTheme(gameObj) {
     document.querySelectorAll(".bg-logo-layer").forEach(layer => layer.classList.remove("active"));
     return;
   }
-  setAccentColor(gameObj.color);
   document.querySelectorAll(".bg-logo-layer").forEach(layer => {
     const match = layer.dataset.gameBg === gameObj.name && !layer.dataset.broken && layer.querySelector("img");
     layer.classList.toggle("active", Boolean(match));
@@ -874,7 +873,6 @@ function goFeatured(i, user){
     el.classList.remove("active"); void el.offsetWidth;
     el.classList.toggle("active", j === i); el.setAttribute("aria-selected", j === i);
   });
-  if (document.getElementById("home").classList.contains("active") && !document.getElementById("quickView").classList.contains("open")) { pageAccent = games[i].color; setAccentColor(pageAccent); }
   clearTimeout(featTimer);
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (!document.getElementById("featStage").classList.contains("paused") || user)
@@ -1030,7 +1028,6 @@ function showPage(id){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
   if(id!=='detail')pageAccent=DEFAULT_ACCENT;
   setActiveGameTheme(null);
-  if(id==='home'&&games[featIdx])setAccentColor(games[featIdx].color);
   if(id==='home')document.querySelectorAll('#home .scroll-reveal').forEach(el=>{el.classList.remove('revealed');el.classList.add('reveal-pending')});
   window.scrollTo({top:0,behavior:'smooth'});
   setTimeout(initScrollAnimations, 60);
