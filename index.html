@@ -4,709 +4,531 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CRU3L Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#050407;
-  --panel:#0b0910;
-  --panel2:#100b18;
-  --line:#32105b;
-  --purple:#8500ff;
-  --violet:#b34dff;
+  --bg:#07060a;
+  --surface:#0f0d14;
+  --surface-2:#16131d;
+  --surface-3:#1e1a27;
+  --line:rgba(255,255,255,.08);
+  --line-2:rgba(255,255,255,.14);
+  --text:#f6f3fa;
+  --muted:#9d96a8;
+  --dim:#6d6678;
+  --brand:#9333EA;
   --accent:#9333EA;
   --accent-rgb:147,51,234;
-  --muted:#a69aaf;
-  --white:#f5efff;
-  --ease-smooth:cubic-bezier(0.22, 1, 0.36, 1);
-  --sidebar-w:245px;
+  --win:#3ddc84;
+  --loss:#ff4d5e;
+  --radius:18px;
+  --radius-sm:12px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --display:"Archivo",Inter,system-ui,sans-serif;
+  --body:Inter,system-ui,"Segoe UI",sans-serif;
+  --wrap:1280px;
+  --header-h:68px;
 }
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--white);
-  font-family:Inter,Segoe UI,Arial,sans-serif;
-  min-height:100vh;
-  position:relative;
-  overflow-x:hidden;
-}
-body:before{
-  content:"";
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  opacity:.45;
-  z-index:0;
-  background:
-    linear-gradient(135deg,transparent 0 18%,rgba(var(--accent-rgb),.55) 18.08%,transparent 18.18% 100%) top left/380px 240px no-repeat,
-    linear-gradient(315deg,transparent 0 22%,rgba(var(--accent-rgb),.42) 22.08%,transparent 22.18% 100%) bottom right/460px 280px no-repeat;
-  transition:background .45s var(--ease-smooth);
-}
-
-.bg-logo-stage{
-  position:fixed;
-  top:0;
-  right:0;
-  bottom:0;
-  left:var(--sidebar-w);
-  pointer-events:none;
-  z-index:0;
-  overflow:hidden;
-  display:grid;
-  place-items:center;
-  transition:left .35s var(--ease-smooth);
-}
-.bg-logo-layer{
-  position:absolute;
-  inset:0;
-  display:grid;
-  place-items:center;
-  padding:32px;
-  opacity:0;
-  transform:scale(0.94);
-  transition:opacity .5s var(--ease-smooth),transform .65s var(--ease-smooth);
-  will-change:opacity,transform;
-}
-.bg-logo-layer.active{
-  opacity:0.095;
-  transform:scale(1.02);
-}
-.bg-logo-layer img{
-  max-width:min(62vw,720px);
-  max-height:64vh;
-  width:auto;
-  height:auto;
-  object-fit:contain;
-  filter:drop-shadow(0 0 45px rgba(var(--accent-rgb),.28));
-  user-select:none;
-}
-.bg-logo-layer.invert-logo img{
-  filter:invert(1) drop-shadow(0 0 45px rgba(var(--accent-rgb),.28));
-}
-
-.app{position:relative;z-index:1;display:grid;grid-template-columns:var(--sidebar-w) 1fr;min-height:100vh}
-.sidebar{background:rgba(7,6,10,.92);backdrop-filter:blur(10px);border-right:1px solid rgba(var(--accent-rgb),.38);padding:26px 18px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:10;transition:border-color .4s var(--ease-smooth)}
-.brand{display:flex;align-items:center;gap:12px;padding:5px 8px 30px;border-bottom:1px solid #281039;user-select:none}
-.brand-mark{
-  position:relative;
-  width:58px;
-  height:58px;
-  flex-shrink:0;
-  border-radius:50%;
-  overflow:hidden;
-  background:var(--accent);
-  box-shadow:0 0 18px rgba(var(--accent-rgb),.45);
-  display:grid;
-  place-items:center;
-  transition:background .35s var(--ease-smooth),box-shadow .35s var(--ease-smooth),transform .3s var(--ease-smooth);
-}
-.brand:hover .brand-mark{
-  transform:scale(1.05);
-  box-shadow:0 0 24px rgba(var(--accent-rgb),.65);
-}
-.brand-mark img{
-  width:100%;
-  height:100%;
-  object-fit:contain;
-  display:block;
-}
-.brand strong{
-  font-size:25px;
-  letter-spacing:2px;
-  font-style:italic;
-  background:transparent !important;
-  color:var(--white) !important;
-  display:inline-block;
-}
-.brand strong::selection,.brand small::selection{
-  background:transparent;
-}
-.brand small{display:block;color:var(--accent);letter-spacing:4px;font-size:9px;margin-top:3px;transition:color .4s var(--ease-smooth)}
-nav{display:grid;gap:9px;margin-top:28px}
-nav button{border:1px solid transparent;background:transparent;color:#c9c0d1;text-align:left;padding:13px 14px;border-radius:9px;font-size:14px;cursor:pointer}
-nav button:hover,nav button.active{background:linear-gradient(90deg,rgba(var(--accent-rgb),.26),rgba(18,9,29,.85));border-color:rgba(var(--accent-rgb),.75);color:white}
-.navicon{display:inline-block;width:27px;color:var(--accent);font-size:17px;transition:color .4s var(--ease-smooth)}
-.side-note{margin-top:auto;border:1px solid rgba(var(--accent-rgb),.45);background:rgba(11,8,16,.7);padding:18px 12px;text-align:center;border-radius:10px;color:#cbb7df;font-size:12px;line-height:1.6;transition:border-color .4s var(--ease-smooth)}
-.side-note b{color:var(--accent);font-size:19px;letter-spacing:2px;transition:color .4s var(--ease-smooth)}
-
-main{position:relative;z-index:1;padding:25px clamp(18px,4vw,55px) 45px;max-width:1600px;width:100%;margin:auto}
-.topbar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #281039;padding:0 0 18px;color:var(--muted);font-size:12px;letter-spacing:2px}
-.online{color:var(--accent);letter-spacing:0;transition:color .4s var(--ease-smooth)}
-.online:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:8px;box-shadow:0 0 10px var(--accent);transition:background .4s var(--ease-smooth),box-shadow .4s var(--ease-smooth)}
-
-.hero{
-  position:relative;
-  min-height:285px;
-  padding:46px 32px 38px;
-  margin:24px 0 28px;
-  border:1px solid rgba(var(--accent-rgb),.55);
-  border-radius:14px;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb),.2), transparent 62%),
-    linear-gradient(135deg,#09060e 0%,#0d0714 55%,#140822 100%);
-  box-shadow:0 12px 40px rgba(0,0,0,.45), 0 0 28px rgba(var(--accent-rgb),.14);
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  text-align:center;
-  transition:border-color .4s var(--ease-smooth),box-shadow .4s var(--ease-smooth),background .4s var(--ease-smooth);
-}
-.hero-bg{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0}
-.hero-bg:after{
-  content:"";
-  position:absolute;
-  width:360px;
-  height:360px;
-  left:50%;
-  top:-140px;
-  transform:translateX(-50%);
-  border:2px solid rgba(var(--accent-rgb),.32);
-  border-radius:50%;
-  box-shadow:0 0 0 22px rgba(var(--accent-rgb),.04),0 0 0 48px rgba(var(--accent-rgb),.025);
-  opacity:.75;
-  transition:border-color .4s var(--ease-smooth),box-shadow .4s var(--ease-smooth);
-}
-.hero h1{
-  position:relative;
-  z-index:2;
-  font-size:clamp(44px,6.4vw,82px);
-  line-height:.92;
-  margin:0;
-  font-weight:900;
-  font-style:italic;
-  letter-spacing:-2px;
-  color:var(--accent);
-  text-shadow:0 0 32px rgba(var(--accent-rgb),.38);
-  transition:color .4s var(--ease-smooth),text-shadow .4s var(--ease-smooth);
-}
-.hero p{
-  position:relative;
-  z-index:2;
-  color:#c6b9d1;
-  letter-spacing:4px;
-  font-size:12px;
-  margin:14px 0 24px;
-}
-.hero button,.primary{
-  background:var(--accent);
-  border:1px solid rgba(var(--accent-rgb),.85);
-  color:white;
-  padding:11px 20px;
-  border-radius:7px;
-  font-weight:700;
-  cursor:pointer;
-  box-shadow:0 0 18px rgba(var(--accent-rgb),.25);
-}
-.hero button:hover,.primary:hover{
-  filter:brightness(1.12);
-  box-shadow:0 8px 26px rgba(var(--accent-rgb),.45);
-}
-
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:28px 0 15px;gap:15px}
-.section-head h2{font-size:20px;margin:0}
-.section-head h2:before{
-  content:"";
-  display:inline-block;
-  width:5px;
-  height:23px;
-  background:var(--accent);
-  margin-right:12px;
-  vertical-align:middle;
-  transform:skew(-18deg);
-  transition:background .4s var(--ease-smooth);
-}
-.search{
-  background:#0d0a12;
-  border:1px solid rgba(var(--accent-rgb),.4);
-  color:white;
-  border-radius:7px;
-  padding:10px 12px;
-  min-width:220px;
-  outline:none;
-  transition:border-color .35s var(--ease-smooth),box-shadow .35s var(--ease-smooth);
-}
-.search:focus{
-  border-color:var(--accent);
-  box-shadow:0 0 0 3px rgba(var(--accent-rgb),.25);
-}
-
-.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.game{
-  position:relative;
-  min-height:215px;
-  border:1px solid rgba(var(--accent-rgb),.35);
-  border-radius:12px;
-  overflow:hidden;
-  cursor:pointer;
-  background:#08070c;
-  display:flex;
-  flex-direction:column;
-  justify-content:flex-end;
-  transition:transform .32s var(--ease-smooth),border-color .35s var(--ease-smooth),box-shadow .35s var(--ease-smooth);
-}
-.game:hover{
-  transform:translateY(-4px);
-  border-color:var(--game-color, var(--accent));
-  box-shadow:0 12px 34px color-mix(in srgb, var(--game-color, var(--accent)) 32%, transparent), 0 0 0 1px color-mix(in srgb, var(--game-color, var(--accent)) 45%, transparent);
-}
-.game-media{
-  position:absolute;
-  inset:0;
-  z-index:0;
-  overflow:hidden;
-  background:linear-gradient(125deg,#140b20,#08070c 75%);
-}
-.game-media img{
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  object-position:center 22%;
-  display:block;
-  transform:scale(1.01);
-  transition:transform .55s var(--ease-smooth),filter .4s var(--ease-smooth);
-}
-.game:hover .game-media img{
-  transform:scale(1.06);
-  filter:brightness(1.06);
-}
-.game-media:after{
-  content:"";
-  position:absolute;
-  inset:0;
-  background:
-    linear-gradient(
-      to bottom,
-      rgba(8,7,12,0.08) 0%,
-      rgba(8,7,12,0.25) 38%,
-      rgba(7,6,11,0.82) 72%,
-      rgba(6,5,9,0.97) 100%
-    );
-  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, rgba(0,0,0,1) 100%);
-  mask-image:linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, rgba(0,0,0,1) 100%);
-  pointer-events:none;
-}
-.game-fallback-art{
-  width:100%;
-  height:100%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-weight:900;
-  font-style:italic;
-  font-size:clamp(20px,2.2vw,28px);
-  letter-spacing:1px;
-  color:rgba(255,255,255,.82);
-  background:linear-gradient(135deg,color-mix(in srgb, var(--game-color, var(--accent)) 35%, #0c0913),#07060b);
-}
-.game-info{
-  position:relative;
-  z-index:2;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  padding:16px 16px 15px;
-  background:linear-gradient(to top, rgba(6,5,9,.96) 20%, rgba(6,5,9,.68) 78%, transparent 100%);
-}
-.game-info strong{
-  display:block;
-  font-size:16px;
-  letter-spacing:.6px;
-  color:#fff;
-  text-shadow:0 2px 10px rgba(0,0,0,.85);
-}
-.game-info small{
-  display:block;
-  color:#cfc5d8;
-  margin-top:4px;
-  font-size:11.5px;
-}
-.arrow{
-  border:1px solid var(--game-color, var(--accent));
-  color:var(--game-color, var(--accent));
-  background:rgba(8,7,12,.72);
-  border-radius:50%;
-  width:32px;
-  height:32px;
-  flex-shrink:0;
-  display:grid;
-  place-items:center;
-  transition:background .3s var(--ease-smooth),color .3s var(--ease-smooth),border-color .3s var(--ease-smooth),transform .3s var(--ease-smooth);
-}
-.game:hover .arrow{
-  background:var(--game-color, var(--accent));
-  color:#07060b;
-  transform:translateX(2px);
-}
-.tag{
-  position:absolute;
-  right:12px;
-  top:12px;
-  z-index:2;
-  background:var(--game-color, var(--accent));
-  color:#fff;
-  font-size:9px;
-  font-weight:800;
-  padding:5px 9px;
-  border-radius:5px;
-  letter-spacing:1.2px;
-  box-shadow:0 4px 14px rgba(0,0,0,.5);
-}
-
-.scroll-reveal{
-  opacity:1;
-  transform:translateY(0);
-  transition:opacity .55s var(--ease-smooth) var(--stagger-delay, 0ms), transform .6s var(--ease-smooth) var(--stagger-delay, 0ms);
-  will-change:opacity,transform;
-}
-.scroll-reveal.reveal-pending{
-  opacity:0;
-  transform:translateY(22px);
-}
-.scroll-reveal.revealed{
-  opacity:1;
-  transform:translateY(0);
-}
-
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:25px}
-.stat{border:1px solid rgba(var(--accent-rgb),.35);background:rgba(11,8,16,.86);border-radius:9px;padding:17px;transition:border-color .4s var(--ease-smooth)}
-.stat b{display:block;font-size:25px;color:var(--accent);margin-bottom:5px;transition:color .4s var(--ease-smooth)}
-.stat span{font-size:11px;color:#a99bb4}
-
-.page{display:none}.page.active{display:block}
-.panel{background:rgba(11,8,16,.88);backdrop-filter:blur(6px);border:1px solid rgba(var(--accent-rgb),.38);border-radius:10px;padding:20px;margin-top:20px;transition:border-color .4s var(--ease-smooth)}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #251331;font-size:13px}th{color:#b98ae1;font-size:11px;text-transform:uppercase;letter-spacing:1px}
-.detail-top{display:flex;align-items:center;justify-content:space-between;gap:15px}.back{background:transparent;border:1px solid #512075;color:#d9c6e8;padding:9px 13px;border-radius:7px;cursor:pointer}
-.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
-.detail-stat{padding:20px;border:1px solid #391052;border-radius:9px;background:#0c0911}.detail-stat span{color:#a99bb4;font-size:12px}.detail-stat b{display:block;color:#c17aff;font-size:27px;margin-top:8px}
-.empty{color:#a99bb4;font-size:13px}
-footer{position:relative;z-index:1;color:#776b80;font-size:11px;margin-top:35px;text-align:center}
-
-@media(max-width:950px){
-  :root{--sidebar-w:190px}
-  .games{grid-template-columns:repeat(2,1fr)}
-  .stats{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:650px){
-  :root{--sidebar-w:0px}
-  .bg-logo-stage{left:0;top:auto;height:calc(100vh - 110px)}
-  .bg-logo-layer img{max-width:82vw;max-height:52vh}
-  .app{display:block}
-  .sidebar{height:auto;position:relative;padding:12px}
-  .brand{padding-bottom:10px}
-  .brand-mark{width:42px;height:42px}
-  nav{display:flex;overflow:auto;margin-top:12px}
-  nav button{white-space:nowrap;padding:9px}
-  .side-note{display:none}
-  main{padding:17px}
-  .hero{padding:34px 20px;min-height:230px}
-  .hero-bg:after{width:240px;height:240px;top:-110px}
-  .games{grid-template-columns:1fr}
-  .stats{grid-template-columns:repeat(2,1fr)}
-  .section-head{align-items:flex-start;flex-direction:column}
-  .search{width:100%}
-  .detail-grid{grid-template-columns:1fr 1fr}
-}
-
-.tracker-tabs{display:flex;gap:10px;margin:0 0 14px;flex-wrap:wrap}
-.tracker-tab{background:#0d0a12;border:1px solid #4b147a;color:#cbb7df;padding:12px 18px;border-radius:7px;font-weight:800;letter-spacing:1px;cursor:pointer}
-.tracker-tab.active,.tracker-tab:hover{background:#31005e;border-color:#a000ff;color:#fff}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 16px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.5;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid rgb(var(--accent-rgb));outline-offset:3px;border-radius:6px}
 .hidden{display:none!important}
-.eyebrow{color:var(--accent);font-size:10px;font-weight:800;letter-spacing:3px;transition:color .4s var(--ease-smooth)}
-.ranking-intro{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:22px}
-.ranking-intro h3,.panel h3{margin:8px 0;color:#f5efff}
-.ranking-intro p{max-width:720px;line-height:1.6}
-.total-chip{border:1px solid #7a20bd;background:#170927;border-radius:10px;padding:15px 22px;text-align:center;color:#c9a0ed;font-size:10px;letter-spacing:2px;flex-shrink:0}
-.total-chip b{font-size:20px;color:#fff;letter-spacing:3px}
-.notice{color:#a99bb4;font-size:12px;line-height:1.5;margin-top:16px}
-@media(max-width:650px){.ranking-intro{align-items:flex-start;flex-direction:column}}
+.wrap{width:min(var(--wrap),100% - 32px);margin-inline:auto}
 
-.hero-actions{
-  position:relative;
-  z-index:2;
-  width:100%;
-  max-width:860px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:14px;
-}
-.player-search-wrap{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  width:100%;
-}
-.player-search-input{
-  flex:1;
-  min-width:160px;
-  background:#08060d;
-  border:1px solid rgba(var(--accent-rgb),.55);
-  color:#fff;
-  border-radius:8px;
-  padding:13px 16px;
-  outline:none;
-  font-size:13.5px;
-  transition:border-color .35s var(--ease-smooth),box-shadow .35s var(--ease-smooth),background .35s var(--ease-smooth);
-}
-.player-search-input:focus{
-  border-color:var(--accent);
-  box-shadow:0 0 0 3px rgba(var(--accent-rgb),.28), 0 0 22px rgba(var(--accent-rgb),.22);
-}
-.game-filter{position:relative;flex-shrink:0}
-.filter-toggle{
-  background:#100b18;
-  border:1px solid rgba(var(--accent-rgb),.55);
-  color:#e9d8fa;
-  padding:12px 14px;
-  border-radius:8px;
-  cursor:pointer;
-  font-weight:700;
-  white-space:nowrap;
-  transition:border-color .35s var(--ease-smooth),box-shadow .35s var(--ease-smooth),transform .22s var(--ease-smooth);
-}
-.filter-toggle:hover,.filter-toggle:focus-visible{
-  border-color:var(--accent);
-  box-shadow:0 0 16px rgba(var(--accent-rgb),.25);
-  outline:none;
-}
-.filter-menu{
-  display:none;
-  position:absolute;
-  right:0;
-  top:calc(100% + 8px);
-  width:240px;
-  background:#0b0810;
-  border:1px solid rgba(var(--accent-rgb),.65);
-  border-radius:9px;
-  padding:13px;
-  z-index:25;
-  box-shadow:0 15px 35px #000b, 0 0 20px rgba(var(--accent-rgb),.18);
-  text-align:left;
-}
-.filter-menu.open{display:block}
-.filter-menu strong{display:block;font-size:11px;letter-spacing:1px;color:#c99af0;margin-bottom:9px}
-.filter-option{display:flex;align-items:center;gap:9px;padding:8px 4px;color:#e6d9ef;font-size:12px;cursor:pointer}
-.filter-option input{accent-color:var(--accent);width:15px;height:15px}
-.search-results{
-  position:relative;
-  z-index:2;
-  display:none;
-  width:100%;
-  max-width:860px;
-  margin-top:14px;
-  border:1px solid rgba(var(--accent-rgb),.5);
-  background:rgba(11,8,16,.95);
-  border-radius:10px;
-  padding:16px;
-  text-align:left;
-  box-shadow:0 14px 36px rgba(0,0,0,.65);
-}
-.search-results.visible{display:block}
-.results-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}
-.results-head strong{font-size:13px}
-.demo-label{font-size:9px;letter-spacing:1px;color:#d6aaff;border:1px solid rgba(var(--accent-rgb),.55);border-radius:4px;padding:4px 6px}
-.player-result{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 10px;border-top:1px solid #291536;cursor:pointer;border-radius:6px}
-.player-result:hover{background:rgba(var(--accent-rgb),.14)}
-.player-result b{display:block;font-size:13px}
-.player-result small{display:block;color:#a99bb4;margin-top:4px}
-.result-game{font-size:10px;color:#d6aaff;border:1px solid rgba(var(--accent-rgb),.45);padding:5px 8px;border-radius:5px;white-space:nowrap}
-.no-results{color:#a99bb4;font-size:12px;line-height:1.6;padding:12px 2px}
-.profile-hero{display:flex;align-items:center;gap:18px;padding:20px;border:1px solid #4b147a;border-radius:10px;background:linear-gradient(110deg,#160b22,#09070d)}
-.profile-avatar{width:64px;height:64px;border-radius:12px;background:#260b40;border:1px solid #8b25d2;display:grid;place-items:center;font-size:25px;font-weight:900;color:#d9aaff}
-.profile-meta{color:#a99bb4;font-size:12px;margin-top:5px}
-@media(max-width:760px){.player-search-wrap{flex-wrap:wrap}.player-search-input{flex-basis:100%}.game-filter{flex:1}.filter-toggle{width:100%}.filter-menu{left:0;right:auto}}
+/* Ambient glow that follows the active game colour */
+body::before{content:"";position:fixed;inset:-20% -10% auto;height:80vh;pointer-events:none;z-index:0;
+  background:radial-gradient(60% 60% at 70% 0%,rgba(var(--accent-rgb),.22),transparent 70%),radial-gradient(40% 50% at 10% 10%,rgba(var(--accent-rgb),.10),transparent 70%);
+  transition:background .6s var(--ease)}
+.bg-logo-stage{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;display:grid;place-items:center}
+.bg-logo-layer{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.92) rotate(-4deg);transition:opacity .5s var(--ease),transform .8s var(--ease)}
+.bg-logo-layer img{width:min(52vw,640px);transform:scale(var(--bg-scale,1));opacity:.06;filter:grayscale(1) brightness(2)}
+.bg-logo-layer.base-light img{filter:invert(1) grayscale(1);mix-blend-mode:screen}
+.bg-logo-layer.base-dark img{mix-blend-mode:screen}
+.bg-logo-layer.active{opacity:1;transform:none}
 
-.profile-hero{display:flex;align-items:center;gap:18px;padding:20px;border:1px solid #4b147a;border-radius:10px;background:linear-gradient(110deg,#160b22,#09070d);margin-bottom:24px}
-.profile-head-info{min-width:0;flex:1}
-.profile-cruel-total{margin-left:auto;text-align:right;border-left:1px solid #4b147a;padding-left:22px;display:flex;flex-direction:column;gap:4px}
-.profile-cruel-total span{font-size:9px;letter-spacing:2px;color:#bd83ed;font-weight:800}
-.profile-cruel-total b{font-size:25px;color:#fff}
-.profile-cruel-total small{font-size:10px;color:#a99bb4}
-.profile-section-head{display:flex;justify-content:flex-start;align-items:end;gap:12px;margin:8px 0 7px}
-.profile-section-head h3{margin:5px 0 0;font-size:17px}
-.profile-hint{font-size:11px;color:#a99bb4}
-.profile-game-picker{position:relative;display:inline-flex;flex-direction:column;align-items:flex-start;margin-bottom:17px;z-index:5;min-width:190px}
-.profile-game-picker-label{font-size:9px;letter-spacing:2px;color:#bd83ed;font-weight:800;margin:0 0 6px 2px}
-.profile-game-current{display:flex;align-items:center;justify-content:space-between;gap:22px;min-width:190px;border:1px solid #a84bff;background:linear-gradient(100deg,#3b0870,#21083b);color:#fff;border-radius:7px;padding:12px 15px;font-size:11px;font-weight:900;letter-spacing:.8px;cursor:pointer;box-shadow:0 0 15px #8500ff25}
-.profile-game-current:hover{border-color:#d19aff;box-shadow:0 0 18px #8500ff40}
-.profile-game-chevron{font-size:15px;color:#d9aaff;transition:transform .18s}
+/* ---------- Header ---------- */
+.site-header{position:sticky;top:0;z-index:50;height:var(--header-h);background:rgba(7,6,10,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line)}
+.site-header .wrap{height:100%;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left}
+.brand-mark{width:38px;height:38px;border-radius:11px;overflow:hidden;background:var(--surface-3);display:grid;place-items:center;box-shadow:0 0 0 1px var(--line-2)}
+.brand-mark img{width:100%;height:100%;object-fit:cover}
+.brand strong{display:block;font-family:var(--display);font-stretch:115%;font-weight:900;font-size:17px;letter-spacing:.02em;line-height:1}
+.brand small{display:block;font-size:10px;letter-spacing:.32em;color:var(--muted);margin-top:3px}
+.main-nav{display:flex;gap:4px;margin-right:auto}
+.main-nav button{position:relative;background:none;border:0;padding:9px 14px;border-radius:999px;color:var(--muted);font-weight:600;font-size:14px;transition:color .2s,background .2s}
+.main-nav button:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.main-nav button.active{color:var(--text);background:rgba(var(--accent-rgb),.16)}
+.navicon{display:none}
+.header-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{height:40px;min-width:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted);transition:border-color .2s,color .2s,transform .2s var(--ease-spring)}
+.icon-btn:hover{color:var(--text);border-color:rgba(var(--accent-rgb),.6)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sfx-dot{width:7px;height:7px;border-radius:50%;background:var(--dim);transition:background .2s}
+.sfx.on .sfx-dot{background:var(--win);box-shadow:0 0 10px var(--win)}
+.cta-btn{height:40px;padding:0 18px;border-radius:999px;border:0;background:var(--text);color:#0b0910;font-weight:700;font-size:13px;transition:transform .2s var(--ease-spring),box-shadow .2s}
+.cta-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(var(--accent-rgb),.35)}
+
+/* Mobile tab bar */
+.tabbar{display:none}
+
+/* ---------- Pages ---------- */
+main{position:relative;z-index:1;padding-bottom:40px}
+.page{display:none}
+.page.active{display:block;animation:pageIn .5s var(--ease)}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ---------- Featured carousel ---------- */
+.featured{margin-top:24px}
+.feat-stage{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:21/9;min-height:420px;background:var(--surface);isolation:isolate;box-shadow:0 40px 80px -40px rgba(var(--accent-rgb),.5)}
+.feat-slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .7s var(--ease),visibility 0s .7s}
+.feat-slide.active{opacity:1;visibility:visible;transition:opacity .7s var(--ease)}
+.feat-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 7s linear}
+.feat-slide.active img{transform:scale(1)}
+.feat-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,6,10,.95) 0%,rgba(7,6,10,.7) 38%,rgba(7,6,10,0) 70%),linear-gradient(0deg,rgba(7,6,10,.85),transparent 45%)}
+.feat-copy{position:absolute;z-index:2;left:clamp(24px,5vw,64px);bottom:clamp(64px,8vw,96px);max-width:520px}
+.feat-copy > *{opacity:0;transform:translateY(18px)}
+.feat-slide.active .feat-copy > *{opacity:1;transform:none;transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.feat-slide.active .feat-copy > :nth-child(2){transition-delay:.08s}
+.feat-slide.active .feat-copy > :nth-child(3){transition-delay:.16s}
+.feat-slide.active .feat-copy > :nth-child(4){transition-delay:.24s}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.1);backdrop-filter:blur(8px);border:1px solid var(--line-2)}
+.pill.live{background:rgba(61,220,132,.14);border-color:rgba(61,220,132,.4);color:#8ff0b8}
+.pill.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--win);animation:pulse 1.6s infinite}
+.pill.soon{color:#d9cfe8}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,220,132,.7)}100%{box-shadow:0 0 0 8px rgba(61,220,132,0)}}
+.feat-copy h2{font-family:var(--display);font-stretch:118%;font-weight:900;font-size:clamp(36px,6vw,76px);line-height:.92;letter-spacing:-.01em;margin:14px 0 12px;text-transform:uppercase}
+.feat-copy p{color:#cfc8da;font-size:16px;margin:0 0 22px}
+.feat-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{height:48px;padding:0 22px;border-radius:999px;border:1px solid transparent;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:10px;transition:transform .25s var(--ease-spring),box-shadow .25s,background .2s,border-color .2s}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:rgb(var(--accent-rgb));color:#fff;box-shadow:0 10px 30px -8px rgba(var(--accent-rgb),.8)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px -8px rgba(var(--accent-rgb),.9)}
+.btn-ghost{background:rgba(255,255,255,.08);border-color:var(--line-2);backdrop-filter:blur(8px);color:var(--text)}
+.btn-ghost:hover{background:rgba(255,255,255,.14)}
+.btn .arr{transition:transform .25s var(--ease)}
+.btn:hover .arr{transform:translateX(4px)}
+.feat-thumbs{position:absolute;z-index:3;right:20px;bottom:20px;display:flex;gap:8px}
+.feat-thumb{position:relative;width:92px;height:56px;border-radius:12px;overflow:hidden;border:2px solid transparent;padding:0;background:var(--surface-2);opacity:.6;transition:opacity .25s,transform .25s var(--ease-spring),border-color .25s}
+.feat-thumb:hover{opacity:1;transform:translateY(-3px)}
+.feat-thumb.active{opacity:1;border-color:#fff}
+.feat-thumb img{width:100%;height:100%;object-fit:cover}
+.feat-thumb .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:#fff}
+.feat-thumb.active .bar{animation:fill var(--feat-ms,6500ms) linear forwards}
+.feat-stage.paused .feat-thumb.active .bar{animation-play-state:paused}
+@keyframes fill{to{width:100%}}
+
+/* ---------- Ticker ---------- */
+.ticker{margin:28px 0 8px;border-block:1px solid var(--line);overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ticker-track{display:inline-flex;gap:40px;padding:14px 0;animation:marquee 38s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.ticker span{font-family:var(--display);font-stretch:120%;font-weight:800;font-size:14px;letter-spacing:.12em;color:var(--muted);display:inline-flex;align-items:center;gap:40px}
+.ticker span::after{content:"✦";color:rgb(var(--accent-rgb))}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ---------- Section heads ---------- */
+.section{margin-top:56px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.section-head h2,.page-title{font-family:var(--display);font-stretch:112%;font-weight:900;font-size:clamp(26px,3.4vw,40px);line-height:1;margin:0;letter-spacing:-.01em}
+.eyebrow{display:block;font-size:11px;font-weight:700;letter-spacing:.2em;color:rgb(var(--accent-rgb));text-transform:uppercase;margin-bottom:8px;filter:brightness(1.4)}
+.empty{color:var(--muted)}
+
+/* ---------- Player search ---------- */
+.search-panel{position:relative;margin-top:28px;padding:22px;border-radius:var(--radius);background:linear-gradient(135deg,rgba(var(--accent-rgb),.16),rgba(255,255,255,.02));border:1px solid var(--line-2)}
+.search-panel h3{margin:0 0 14px;font-family:var(--display);font-stretch:110%;font-size:20px;font-weight:800}
+.player-search-wrap{display:flex;gap:8px;position:relative}
+.search-field{flex:1;position:relative}
+.search-field svg{position:absolute;left:16px;top:50%;translate:0 -50%;width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2}
+.player-search-input,.search{width:100%;height:52px;border-radius:14px;border:1px solid var(--line-2);background:rgba(7,6,10,.7);padding:0 16px 0 46px;font-size:15px;transition:border-color .2s,box-shadow .2s}
+.search{height:46px;width:min(320px,100%);padding-left:16px}
+.player-search-input:focus,.search:focus{outline:none;border-color:rgb(var(--accent-rgb));box-shadow:0 0 0 4px rgba(var(--accent-rgb),.2)}
+.game-filter{position:relative}
+.filter-toggle{height:52px;padding:0 18px;border-radius:14px;border:1px solid var(--line-2);background:rgba(7,6,10,.7);font-weight:700;font-size:13px;white-space:nowrap}
+.filter-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;min-width:250px;padding:14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line-2);box-shadow:0 20px 50px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .2s,transform .25s var(--ease),visibility 0s .25s}
+.filter-menu.open{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .25s var(--ease)}
+.filter-menu strong{display:block;font-size:11px;letter-spacing:.14em;color:var(--muted);margin-bottom:8px}
+.filter-option{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;font-size:14px;cursor:pointer}
+.filter-option:hover{background:rgba(255,255,255,.05)}
+.filter-option input{accent-color:rgb(var(--accent-rgb));width:16px;height:16px}
+.search-results{display:none;margin-top:12px;border-radius:14px;background:rgba(7,6,10,.8);border:1px solid var(--line-2);overflow:hidden}
+.search-results.visible{display:block;animation:pageIn .3s var(--ease)}
+.results-head{display:flex;justify-content:space-between;gap:10px;padding:12px 16px;font-size:12px;letter-spacing:.08em;border-bottom:1px solid var(--line)}
+.demo-label{color:var(--muted)}
+.player-result{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;cursor:pointer;transition:background .15s,padding .2s var(--ease)}
+.player-result:hover,.player-result:focus-visible{background:rgba(var(--accent-rgb),.12);padding-left:22px}
+.player-result b{display:block}
+.player-result small{color:var(--muted)}
+.result-game{font-size:11px;font-weight:700;letter-spacing:.08em;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.07);white-space:nowrap}
+.no-results{padding:16px;color:var(--muted)}
+
+/* ---------- Category chips ---------- */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--muted);font-weight:600;font-size:13px;transition:all .2s var(--ease)}
+.chip:hover{color:var(--text);border-color:rgba(255,255,255,.3)}
+.chip.active{background:var(--text);color:#0b0910;border-color:var(--text)}
+
+/* ---------- Product cards ---------- */
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;perspective:1200px}
+.game{position:relative;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);overflow:hidden;cursor:pointer;transform-style:preserve-3d;transform:rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateY(var(--lift,0));transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .3s}
+.game.tilting{transition:transform .08s linear,box-shadow .3s,border-color .3s}
+.game:hover,.game:focus-visible{--lift:-6px;border-color:color-mix(in srgb,var(--game-color) 60%,transparent);box-shadow:0 30px 60px -24px color-mix(in srgb,var(--game-color) 70%,transparent)}
+.game::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(400px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.14),transparent 45%);opacity:0;transition:opacity .3s}
+.game:hover::after{opacity:1}
+.game-media{position:relative;aspect-ratio:4/5;overflow:hidden;background:linear-gradient(160deg,var(--game-color),#0b0910)}
+.game-media img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease),filter .4s}
+.game:hover .game-media img{transform:scale(1.07)}
+.game-media::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--surface) 2%,transparent 50%)}
+.game-fallback-art{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;font-family:var(--display);font-stretch:120%;font-weight:900;font-size:26px}
+.tag{position:absolute;z-index:3;top:12px;left:12px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.1em;background:var(--game-color);color:#fff;box-shadow:0 6px 20px -4px var(--game-color)}
+.card-status{position:absolute;z-index:3;top:12px;right:12px}
+.quick{position:absolute;z-index:3;left:50%;bottom:96px;translate:-50% 0;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:rgba(7,6,10,.75);backdrop-filter:blur(10px);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:8px;opacity:0;transform:translateY(10px);transition:opacity .3s,transform .35s var(--ease-spring),background .2s;white-space:nowrap}
+.quick svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.game:hover .quick,.game:focus-within .quick{opacity:1;transform:none}
+.quick:hover{background:#fff;color:#0b0910}
+.game-info{position:relative;z-index:2;padding:0 16px 16px;margin-top:-64px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;transform:translateZ(30px)}
+.game-info strong{display:block;font-family:var(--display);font-stretch:115%;font-weight:900;font-size:20px;line-height:1.05;text-transform:uppercase}
+.game-info small{display:block;color:var(--muted);font-size:12.5px;margin-top:6px}
+.genre{display:block;font-size:10.5px;font-weight:700;letter-spacing:.14em;color:color-mix(in srgb,var(--game-color) 70%,#fff);text-transform:uppercase;margin-bottom:6px}
+.arrow{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:16px;transition:background .25s,transform .35s var(--ease-spring),color .25s}
+.game:hover .arrow{background:var(--game-color);color:#fff;transform:rotate(-45deg)}
+
+/* Scroll reveal */
+.scroll-reveal.reveal-pending{opacity:0;transform:translateY(28px)}
+.scroll-reveal.revealed{opacity:1;transition:opacity .7s var(--ease) var(--stagger-delay,0ms),transform .7s var(--ease) var(--stagger-delay,0ms)}
+.game.scroll-reveal.revealed{transition:opacity .7s var(--ease) var(--stagger-delay,0ms),transform .45s var(--ease),box-shadow .45s var(--ease),border-color .3s}
+
+/* ---------- Stats band ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:56px}
+.stat{background:var(--surface);padding:26px 22px}
+.stat b{display:block;font-family:var(--display);font-stretch:118%;font-weight:900;font-size:36px;line-height:1}
+.stat span{display:block;color:var(--muted);font-size:13px;margin-top:8px}
+
+/* ---------- Generic panels ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,3vw,28px);margin-bottom:20px}
+.panel h3{font-family:var(--display);font-stretch:110%;font-weight:800;font-size:22px;margin:0 0 8px}
+.page-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:36px 0 24px;flex-wrap:wrap}
+.crumb{font-size:12px;letter-spacing:.14em;color:var(--muted);margin-bottom:8px}
+.back{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);font-weight:600;font-size:13px;transition:background .2s,transform .2s var(--ease-spring)}
+.back:hover{background:var(--surface-3)}
+.back:active{transform:scale(.95)}
+.back[disabled]{opacity:.35;pointer-events:none}
+.primary{height:46px;padding:0 22px;border-radius:999px;border:0;background:rgb(var(--accent-rgb));color:#fff;font-weight:700;margin-top:12px}
+.notice{color:var(--muted);font-size:13px;margin:16px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line)}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(255,255,255,.03)}
+.ranking-intro{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:20px}
+.total-chip{padding:14px 18px;border-radius:14px;background:rgba(var(--accent-rgb),.14);font-size:11px;letter-spacing:.12em;color:var(--muted);text-align:center}
+.total-chip b{font-family:var(--display);font-size:22px;color:var(--text);letter-spacing:0}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:16px}
+.detail-stat{padding:18px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);transition:transform .3s var(--ease),border-color .3s}
+.detail-stat:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.5)}
+.detail-stat span{display:block;font-size:12px;color:var(--muted)}
+.detail-stat b{display:block;font-family:var(--display);font-stretch:115%;font-weight:900;font-size:28px;margin-top:6px}
+
+/* Game detail banner */
+.detail-banner{position:relative;margin-top:24px;border-radius:24px;overflow:hidden;min-height:260px;display:flex;align-items:flex-end;padding:clamp(20px,4vw,40px);background:var(--surface)}
+.detail-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kenburns 14s ease-out forwards}
+@keyframes kenburns{from{transform:scale(1.15)}to{transform:scale(1)}}
+.detail-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,6,10,.95),rgba(7,6,10,.3) 60%,rgba(7,6,10,.1))}
+.detail-banner > div{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;width:100%;flex-wrap:wrap}
+.detail-banner h2{font-family:var(--display);font-stretch:120%;font-weight:900;font-size:clamp(36px,6vw,68px);line-height:.95;margin:10px 0 0;text-transform:uppercase}
+.detail-body{margin-top:20px}
+
+/* The Finals leaderboard */
+.fb-bar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 10px}
+.fb-bar select,.fb-bar input{height:44px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);padding:0 14px}
+.fb-bar input{flex:1;min-width:200px}
+.fb-wrap{overflow-x:auto;margin-top:12px;border-radius:12px;border:1px solid var(--line)}
+#fbTable th.c,#fbTable td.c{text-align:center}
+#fbTable td:first-child{font-family:var(--display);font-weight:800;width:56px}
+.fb-top td:first-child{color:#ffd76a}
+.fb-top{background:linear-gradient(90deg,rgba(255,215,106,.08),transparent 40%)}
+.lg{display:inline-flex;align-items:center;gap:4px}
+.lg img{width:30px;height:30px;object-fit:contain}
+.lg small{font-weight:800}
+.fb-pager{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:13px}
+
+/* Player profile */
+.profile-hero{display:flex;align-items:center;gap:20px;padding:24px;border-radius:24px;background:linear-gradient(120deg,rgba(var(--accent-rgb),.25),var(--surface) 60%);border:1px solid var(--line-2);flex-wrap:wrap}
+.profile-avatar{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:38px;background:rgb(var(--accent-rgb));box-shadow:0 12px 32px -8px rgba(var(--accent-rgb),.8)}
+.profile-head-info{flex:1;min-width:180px}
+.profile-head-info h2{font-family:var(--display);font-stretch:115%;font-weight:900;font-size:34px}
+.profile-meta{color:var(--muted)}
+.profile-cruel-total{padding:14px 18px;border-radius:16px;background:rgba(7,6,10,.5);text-align:right}
+.profile-cruel-total span{font-size:11px;letter-spacing:.14em;color:var(--muted)}
+.profile-cruel-total b{display:block;font-family:var(--display);font-size:30px}
+.profile-cruel-total small{color:var(--muted)}
+.profile-section-head{margin:28px 0 10px}
+.profile-game-picker{position:relative;display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.profile-game-picker-label{font-size:11px;letter-spacing:.14em;color:var(--muted)}
+.profile-game-current{height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface-2);font-weight:700;display:inline-flex;gap:10px;align-items:center}
+.profile-game-chevron{transition:transform .25s var(--ease)}
 .profile-game-picker.open .profile-game-chevron{transform:rotate(180deg)}
-.profile-game-options{position:absolute;top:calc(100% - 10px);left:0;min-width:100%;padding:7px;background:#09070d;border:1px solid #642b8c;border-radius:8px;box-shadow:0 12px 28px #000b,0 0 16px #8500ff22;display:flex;flex-direction:column;gap:5px;z-index:20}
-.profile-game-options[hidden]{display:none}
-.profile-game-option{width:100%;text-align:left;border:1px solid #382047;background:#100c16;color:#cbb7df;border-radius:6px;padding:10px 12px;font-size:10px;font-weight:800;letter-spacing:.6px;cursor:pointer}
-.profile-game-option:hover{background:#210d35;border-color:#a13cff;color:#fff}
-.profile-game-option.active{border-color:#a84bff;background:#260d40;color:#fff}
-.profile-stats-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-.profile-stats-heading h3{margin:5px 0 0}
-.profile-stats-panel .detail-grid{margin-top:8px}
-.profile-extra-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
-.profile-extra-stat{background:#100c16;border:1px solid #2e1b3e;border-radius:7px;padding:13px}
-.profile-extra-stat span{display:block;color:#a99bb4;font-size:10px;margin-bottom:7px}
-.profile-extra-stat b{color:#f2e9fa;font-size:16px}
-.profile-match-panel{margin-top:14px}
-.match-table-wrap{overflow-x:auto}
-.match-table{width:100%;border-collapse:collapse;min-width:430px}
-.match-table th,.match-table td{text-align:left;padding:12px 10px;border-bottom:1px solid #291536;font-size:11px}
-.match-table th{color:#a98bbd;letter-spacing:1px;font-size:9px}
-.match-table td{color:#e7dced}
-.match-win{color:#9fefc0!important;font-weight:800}
-.match-loss{color:#ff9b9b!important;font-weight:800}
-.profile-data-note{font-size:10px;color:#8f8199;line-height:1.6;margin:12px 2px}
-@media(max-width:680px){.profile-hero{align-items:flex-start;flex-wrap:wrap}.profile-cruel-total{width:100%;margin:4px 0 0;padding:12px 0 0;border-left:0;border-top:1px solid #4b147a;text-align:left}.profile-section-head{align-items:flex-start;flex-direction:column}.profile-extra-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.profile-game-options{position:absolute;top:calc(100% + 6px);left:110px;z-index:10;min-width:220px;padding:6px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line-2);box-shadow:0 20px 40px rgba(0,0,0,.5)}
+.profile-game-option{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:8px;background:none;font-weight:600}
+.profile-game-option:hover,.profile-game-option.active{background:rgba(var(--accent-rgb),.18)}
+.profile-stats-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.profile-extra-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:12px}
+.profile-extra-stat{padding:14px 16px;border-radius:12px;border:1px dashed var(--line-2)}
+.profile-extra-stat span{display:block;font-size:12px;color:var(--muted)}
+.profile-extra-stat b{font-size:18px}
+.profile-hint{color:var(--muted);font-size:13px}
+.match-table-wrap{overflow-x:auto;margin-top:12px}
+.match-win{color:var(--win);font-weight:700}
+.match-loss{color:var(--loss);font-weight:700}
+.profile-data-note{color:var(--dim);font-size:13px}
 
-.fb-bar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
-.fb-bar select,.fb-bar input{background:#0d0a12;border:1px solid #4b147a;color:#fff;border-radius:7px;padding:10px 12px;outline:none;font-size:13px}
-.fb-bar input{flex:1;min-width:180px}
-.fb-wrap{overflow-x:auto}.fb-wrap table{min-width:520px}
-.fb-top td:first-child{color:#d9aaff;font-weight:800}
-.fb-pager{display:flex;gap:14px;align-items:center;justify-content:center;margin-top:14px;font-size:12px;color:#a99bb4}
-.fb-pager button:disabled{opacity:.35;cursor:default}
-.lg{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:40px}.lg img{height:36px;width:auto}.lg small{font-size:10px;color:#a99bb4;line-height:1}
-.fb-pager{flex-wrap:wrap}
-#fbTable th,#fbTable td{white-space:nowrap;vertical-align:middle}
-#fbTable th:first-child,#fbTable td:first-child{width:70px}
-#fbTable td:nth-child(2){width:100%}
-#fbTable th.c,#fbTable td.c{text-align:center;min-width:110px}
-.lg img{height:32px}
-html{scroll-behavior:smooth}
-.navicon svg{width:1em;height:1em;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav button,.back,.primary,.hero button,.filter-toggle,.tracker-tab,.fb-pager button,.profile-game-current,.profile-game-option,.player-result{transition:transform .22s cubic-bezier(.2,.8,.2,1),background .22s,border-color .22s,box-shadow .22s,color .22s}
-nav button:hover{transform:translateX(5px);box-shadow:0 6px 20px rgba(var(--accent-rgb),.28)}
-.back:hover,.primary:hover,.hero button:hover,.filter-toggle:hover,.tracker-tab:hover,.fb-pager button:hover:not(:disabled){transform:translateY(-2px) scale(1.03)}
-nav button:active,.back:active,.primary:active,.hero button:active,.filter-toggle:active{transform:scale(.97)}
-.page.active{animation:pageIn .4s var(--ease-smooth)}
-@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.sfx{margin-top:12px;background:transparent;border:1px solid #512075;color:#b98ae1;border-radius:7px;padding:7px 10px;font-size:10px;letter-spacing:1px;cursor:pointer}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.scroll-reveal,.scroll-reveal.reveal-pending{opacity:1!important;transform:none!important}}
-@media(min-width:951px){.games{grid-template-columns:repeat(6,minmax(0,1fr))}.games .game{grid-column:span 2}.games .game:nth-child(n+4){grid-column:span 3}}
-.bg-logo-stage{mix-blend-mode:screen}
-.bg-logo-layer img{width:min(94%,calc(min(62vw,720px)*var(--bg-scale,1)));max-width:none;height:auto;max-height:calc(64vh*var(--bg-scale,1));object-fit:contain;filter:none}
-.bg-logo-layer.base-light img{filter:invert(1) hue-rotate(180deg)}
-@media(max-width:650px){.bg-logo-layer img{width:min(94%,calc(82vw*var(--bg-scale,1)));max-height:calc(52vh*var(--bg-scale,1))}}
-.hero{min-height:calc(100vh - 90px);justify-content:center;padding-bottom:64px}
-@media(max-width:650px){.hero{min-height:calc(100svh - 200px)}}
-.scroll-reveal{transition:opacity .8s var(--ease-smooth) var(--stagger-delay,0ms),transform .95s var(--ease-smooth) var(--stagger-delay,0ms)}
-.scroll-reveal.reveal-pending{transform:translateY(64px)}
-.hero .scroll-hint{position:absolute;left:0;right:0;bottom:16px;margin:0 auto;width:max-content;background:none;border:0;box-shadow:none;padding:0;color:var(--accent);font-size:11px;letter-spacing:2px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.9}
-.hero .scroll-hint:hover{background:none;box-shadow:none}
-.scroll-hint span{font-size:20px;line-height:1;animation:hintBob 1.6s var(--ease-smooth) infinite}
-@keyframes hintBob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+/* ---------- Quick view ---------- */
+.qv{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;visibility:hidden;pointer-events:none}
+.qv.open{visibility:visible;pointer-events:auto}
+.qv-backdrop{position:absolute;inset:0;background:rgba(4,3,6,.7);backdrop-filter:blur(6px);opacity:0;transition:opacity .3s}
+.qv.open .qv-backdrop{opacity:1}
+.qv-card{position:relative;width:min(880px,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;grid-template-columns:1fr 1fr;border-radius:24px;background:var(--surface);border:1px solid var(--line-2);box-shadow:0 40px 100px rgba(0,0,0,.6);opacity:0;transform:translateY(24px) scale(.96);transition:opacity .3s,transform .45s var(--ease-spring)}
+.qv.open .qv-card{opacity:1;transform:none}
+.qv-media{position:relative;min-height:360px;background:var(--surface-2)}
+.qv-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qv-body{padding:28px;display:flex;flex-direction:column;gap:14px}
+.qv-body h3{font-family:var(--display);font-stretch:120%;font-weight:900;font-size:38px;line-height:.95;margin:0;text-transform:uppercase}
+.qv-metrics{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.qv-metrics li{padding:8px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:13px;font-weight:600}
+.qv-feature{display:flex;gap:12px;align-items:flex-start;color:var(--muted);font-size:14px}
+.qv-feature b{color:var(--text)}
+.qv-body .btn{margin-top:auto;justify-content:center}
+.qv-close{position:absolute;top:14px;right:14px;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:rgba(7,6,10,.7);font-size:18px;transition:transform .3s var(--ease-spring)}
+.qv-close:hover{transform:rotate(90deg)}
+
+footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:28px 0 32px;color:var(--dim);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* ---------- Responsive ---------- */
+@media (max-width:900px){
+  .main-nav,.header-actions .cta-btn{display:none}
+  .site-header .wrap{justify-content:space-between}
+  .feat-stage{aspect-ratio:auto;height:560px;min-height:0}
+  .feat-slide::after{background:linear-gradient(0deg,rgba(7,6,10,.97) 15%,rgba(7,6,10,.5) 60%,rgba(7,6,10,.15))}
+  .feat-copy{right:20px;left:20px;bottom:96px}
+  .feat-thumbs{left:20px;right:20px;justify-content:center}
+  .feat-thumb{width:56px;height:40px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .qv-card{grid-template-columns:1fr}
+  .qv-media{min-height:220px}
+  .tabbar{display:flex;position:fixed;z-index:60;left:12px;right:12px;bottom:12px;padding:6px;border-radius:20px;background:rgba(15,13,20,.85);backdrop-filter:blur(18px);border:1px solid var(--line-2);box-shadow:0 20px 40px rgba(0,0,0,.5)}
+  .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border:0;border-radius:14px;background:none;color:var(--muted);font-size:10.5px;font-weight:600}
+  .tabbar .navicon{display:grid;place-items:center;height:20px;font-size:17px}
+  .tabbar .navicon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+  .tabbar button.active{color:var(--text);background:rgba(var(--accent-rgb),.2)}
+  main{padding-bottom:110px}
+  .game .quick{opacity:1;transform:none;bottom:auto;top:12px;left:auto;right:12px;translate:none;width:40px;padding:0;justify-content:center}
+  .game .quick span{display:none}
+  .card-status{display:none}
+}
+@media (max-width:560px){
+  .games{grid-template-columns:repeat(2,1fr);gap:12px}
+  .game-info{padding:0 12px 12px;margin-top:-56px}
+  .game-info strong{font-size:16px}
+  .game-info small{display:none}
+  .arrow{display:none}
+  .player-search-wrap{flex-direction:column}
+  .filter-menu{left:0;right:auto}
+  .stat b{font-size:28px}
+  .ranking-intro{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .game{transform:none!important}
+}
 </style>
 </head>
 <body>
 <div class="bg-logo-stage" id="bgLogoStage" aria-hidden="true"></div>
-<div class="app">
-<aside class="sidebar">
-  <div class="brand">
-    <div class="brand-mark">
-      <img
-        id="cruelBrandImg"
-        src="logo-cruel.jpg"
-        alt="CRU3L"
-        data-candidates='["logo-cruel.jpg","logocruel (1)_2.jpg","logo-cruel-top.jpg","logocruel.jpg","logocruel.png","logo-cruel.png"]'
-        onerror="tryNextBrandLogo(this)"
-      >
+
+<header class="site-header">
+  <div class="wrap">
+    <button class="brand" type="button" onclick="showPage('home')" aria-label="CRU3L Tracker, ir al inicio">
+      <span class="brand-mark">
+        <img id="cruelBrandImg" src="logo-cruel.png" alt="" data-candidates='["logo-cruel.png","logo-cruel.jpg","logocruel.png","logocruel.jpg"]' onerror="tryNextBrandLogo(this)">
+      </span>
+      <span><strong>CRU3L</strong><small>TRACKER</small></span>
+    </button>
+    <nav class="main-nav" aria-label="Principal">
+      <button class="active" data-page="home">Inicio</button>
+      <button data-page="games">Juegos</button>
+      <button data-page="rankings">Rankings</button>
+      <button data-page="cruel">Cru3l Tracker</button>
+      <button data-page="profile">Perfil</button>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" type="button" aria-label="Buscar jugador" onclick="focusPlayerSearch()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button class="icon-btn sfx" id="sfxBtn" type="button" onclick="sfxToggle()"><span class="sfx-dot"></span><span id="sfxText">Sonido</span></button>
+      <button class="cta-btn" type="button" onclick="showPage('profile')">Mi perfil</button>
     </div>
-    <div><strong>CRU3L</strong><small>TRACKER</small></div>
   </div>
-  <nav>
-    <button class="active" data-page="home"><span class="navicon">⌂</span>Inicio</button>
-    <button data-page="games"><span class="navicon"><svg viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.41.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.55-.6-6.58-.68-7.26A4 4 0 0 0 17.32 5z"/></svg></span>Juegos</button>
-    <button data-page="rankings"><span class="navicon">♛</span>Rankings</button>
-    <button data-page="cruel"><span class="navicon">☠</span>Cru3l Tracker</button>
-    <button data-page="profile"><span class="navicon">♙</span>Perfil</button>
-  </nav>
-  <div class="side-note"><b>CRU3L</b><br>Gaming Tracker<br>Play. Track. Improve.<br><button class="sfx" id="sfxBtn" type="button" onclick="sfxToggle()">SONIDO: ON</button></div>
-</aside>
+</header>
+
+<nav class="tabbar" aria-label="Navegación móvil">
+  <button class="active" data-page="home"><span class="navicon">⌂</span>Inicio</button>
+  <button data-page="games"><span class="navicon"><svg viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.41.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.55-.6-6.58-.68-7.26A4 4 0 0 0 17.32 5z"/></svg></span>Juegos</button>
+  <button data-page="rankings"><span class="navicon">♛</span>Rankings</button>
+  <button data-page="cruel"><span class="navicon">☠</span>Cru3l</button>
+  <button data-page="profile"><span class="navicon">♙</span>Perfil</button>
+</nav>
+
 <main>
-  <div class="topbar"><span>CRU3L TRACKER // TU GAMING, TUS ESTADÍSTICAS.</span><span class="online">INTERFAZ DEMO</span></div>
   <section id="home" class="page active">
-    <div class="hero">
-      <div class="hero-bg"></div>
-      <h1>CRU3L TRACKER</h1>
-      <p>TU GAMING, TUS ESTADÍSTICAS.</p>
-      <div class="hero-actions">
+    <div class="wrap">
+      <div class="featured">
+        <div class="feat-stage" id="featStage" aria-roledescription="carrusel" aria-label="Juegos destacados">
+          <div id="featSlides"></div>
+          <div class="feat-thumbs" id="featThumbs" role="tablist"></div>
+        </div>
+      </div>
+
+      <div class="search-panel">
+        <h3>Busca a cualquier jugador</h3>
         <div class="player-search-wrap">
-          <input class="player-search-input" id="playerSearch" type="search" placeholder="BUSCAR JUGADOR / ID... (ej. Fauw)" autocomplete="off" oninput="searchPlayers()">
+          <div class="search-field">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input class="player-search-input" id="playerSearch" type="search" placeholder="Nombre o ID… (ej. Fauw)" autocomplete="off" oninput="searchPlayers()">
+          </div>
           <div class="game-filter">
-            <button class="filter-toggle" type="button" onclick="toggleGameFilter(event)">JUEGOS <span id="filterCount">5/5</span> ▾</button>
+            <button class="filter-toggle" type="button" onclick="toggleGameFilter(event)">Juegos <span id="filterCount">5/5</span> ▾</button>
             <div class="filter-menu" id="gameFilterMenu"></div>
           </div>
         </div>
-        <button class="hero-explore" type="button" onclick="showPage('games')">EXPLORAR JUEGOS →</button>
+        <div class="search-results" id="playerSearchResults" aria-live="polite"></div>
       </div>
-      <div class="search-results" id="playerSearchResults" aria-live="polite"></div>
-      <button class="scroll-hint" type="button" onclick="document.getElementById('gamesStart').scrollIntoView({behavior:'smooth'})">DESLIZA PARA VER LOS JUEGOS<span>⌄</span></button>
     </div>
-    <div class="section-head scroll-reveal" id="gamesStart"><h2>Juegos disponibles</h2><span class="empty">Selecciona un juego para ver su tracker →</span></div>
-    <div class="games" id="homeGames"></div>
-    <div class="stats">
-      <div class="stat scroll-reveal"><b>—</b><span>Miembros registrados</span></div>
-      <div class="stat scroll-reveal"><b>—</b><span>Partidas registradas</span></div>
-      <div class="stat scroll-reveal"><b>—</b><span>Win rate promedio</span></div>
-      <div class="stat scroll-reveal"><b>#—</b><span>Ranking CRU3L</span></div>
+
+    <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
+
+    <div class="wrap">
+      <div class="section" id="gamesStart">
+        <div class="section-head scroll-reveal">
+          <div><span class="eyebrow">Catálogo</span><h2>Elige tu juego</h2></div>
+          <div class="chips" id="genreChips" role="group" aria-label="Filtrar por género"></div>
+        </div>
+        <div class="games" id="homeGames"></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat scroll-reveal"><b>—</b><span>Miembros registrados</span></div>
+        <div class="stat scroll-reveal"><b>—</b><span>Partidas registradas</span></div>
+        <div class="stat scroll-reveal"><b>—</b><span>Win rate promedio</span></div>
+        <div class="stat scroll-reveal"><b>#—</b><span>Ranking CRU3L</span></div>
+      </div>
     </div>
   </section>
+
   <section id="games" class="page">
-    <div class="section-head"><h2>Biblioteca de juegos</h2><input class="search" id="search" placeholder="Buscar juego..."></div>
-    <div class="games" id="allGames"></div>
+    <div class="wrap">
+      <div class="page-top">
+        <div><span class="eyebrow">Biblioteca</span><h2 class="page-title">Todos los juegos</h2></div>
+        <input class="search" id="search" type="search" placeholder="Buscar juego…">
+      </div>
+      <div class="games" id="allGames"></div>
+    </div>
   </section>
+
   <section id="rankings" class="page">
-    <div class="section-head"><h2>Ranking CRU3L</h2><span class="empty">Clasificación exclusiva de usuarios registrados</span></div>
-    <div class="panel">
-      <div class="ranking-intro"><div><span class="eyebrow">RANKING GENERAL</span><h3>El poder total de cada jugador.</h3><p class="empty">La puntuación CRU3L sumará los puntos obtenidos en todos los juegos vinculados a cada cuenta. Puedes competir jugando un solo juego.</p></div><div class="total-chip">PUNTOS<br><b>CRU3L</b></div></div>
-      <table><thead><tr><th>Posición</th><th>Jugador</th><th>Juegos vinculados</th><th>Puntos CRU3L</th></tr></thead><tbody><tr><td>—</td><td>Esperando registros</td><td>—</td><td>—</td></tr></tbody></table>
-      <p class="notice">El ranking se llenará automáticamente cuando estén disponibles el registro de usuarios y las conexiones de estadísticas. No se muestran puntuaciones inventadas.</p>
+    <div class="wrap">
+      <div class="page-top"><div><span class="eyebrow">Clasificación</span><h2 class="page-title">Ranking CRU3L</h2></div><span class="empty">Exclusivo para usuarios registrados</span></div>
+      <div class="panel">
+        <div class="ranking-intro"><div><span class="eyebrow">Ranking general</span><h3>El poder total de cada jugador.</h3><p class="empty">La puntuación CRU3L sumará los puntos obtenidos en todos los juegos vinculados a cada cuenta. Puedes competir jugando un solo juego.</p></div><div class="total-chip">PUNTOS<br><b>CRU3L</b></div></div>
+        <div class="match-table-wrap"><table><thead><tr><th>Posición</th><th>Jugador</th><th>Juegos vinculados</th><th>Puntos CRU3L</th></tr></thead><tbody><tr><td>—</td><td>Esperando registros</td><td>—</td><td>—</td></tr></tbody></table></div>
+        <p class="notice">El ranking se llenará automáticamente cuando estén disponibles el registro de usuarios y las conexiones de estadísticas. No se muestran puntuaciones inventadas.</p>
+      </div>
     </div>
   </section>
+
   <section id="profile" class="page">
-    <div class="section-head"><h2>Perfil de jugador</h2></div>
-    <div class="panel"><h3>Tu perfil CRU3L</h3><p class="empty">El perfil personal permitirá vincular tus nombres de usuario de cada juego y consultar tus estadísticas en un solo lugar.</p><button class="primary" onclick="alert('La creación de cuentas se añadirá en la siguiente etapa.')">Configurar perfil</button></div>
+    <div class="wrap">
+      <div class="page-top"><div><span class="eyebrow">Tu cuenta</span><h2 class="page-title">Perfil de jugador</h2></div></div>
+      <div class="panel"><h3>Tu perfil CRU3L</h3><p class="empty">El perfil personal permitirá vincular tus nombres de usuario de cada juego y consultar tus estadísticas en un solo lugar.</p><button class="primary" onclick="alert('La creación de cuentas se añadirá en la siguiente etapa.')">Configurar perfil</button></div>
+    </div>
   </section>
+
   <section id="playerProfile" class="page">
-    <div class="detail-top"><div><div class="empty">CRU3L TRACKER / PERFIL DE JUGADOR</div><h2>Perfil del jugador</h2></div><button class="back" onclick="showPage('home')">← Volver al inicio</button></div>
-    <div class="profile-hero">
-      <div class="profile-avatar" id="playerAvatar">?</div>
-      <div class="profile-head-info"><h2 id="playerProfileName" style="margin:0">Jugador</h2><div class="profile-meta" id="playerProfileGame">Selecciona un juego para ver sus estadísticas</div></div>
-      <div class="profile-cruel-total"><span>PUNTOS CRU3L</span><b id="playerCruelPoints">—</b><small id="playerCruelRank">Posición general: —</small></div>
-    </div>
-    <div class="profile-section-head"><div><span class="eyebrow">PERFIL MULTIJUEGO</span></div></div>
-    <div class="profile-game-picker" id="profileGamePicker">
-      <span class="profile-game-picker-label">CAMBIAR JUEGO</span>
-      <button class="profile-game-current" id="profileGameCurrent" type="button" onclick="toggleProfileGameMenu()"><span id="profileGameCurrentName">THE FINALS</span><span class="profile-game-chevron">⌄</span></button>
-      <div class="profile-game-options" id="profileGameOptions" hidden></div>
-    </div>
-    <div class="panel profile-stats-panel">
-      <div class="profile-stats-heading"><div><span class="eyebrow" id="profileGameEyebrow">JUEGO</span><h3 id="profileSelectedGame">Estadísticas</h3></div><span class="result-game" id="profileGameStatus">DATOS DE DEMOSTRACIÓN</span></div>
-      <div class="detail-grid" id="playerStatsGrid">
-        <div class="detail-stat"><span>Partidas</span><b>—</b></div>
-        <div class="detail-stat"><span>Victorias</span><b>—</b></div>
-        <div class="detail-stat"><span>Win rate</span><b>—</b></div>
-        <div class="detail-stat"><span>K/D</span><b>—</b></div>
+    <div class="wrap">
+      <div class="page-top"><div><div class="crumb">CRU3L TRACKER / PERFIL DE JUGADOR</div><h2 class="page-title">Perfil del jugador</h2></div><button class="back" onclick="showPage('home')">← Volver al inicio</button></div>
+      <div class="profile-hero">
+        <div class="profile-avatar" id="playerAvatar">?</div>
+        <div class="profile-head-info"><h2 id="playerProfileName" style="margin:0">Jugador</h2><div class="profile-meta" id="playerProfileGame">Selecciona un juego para ver sus estadísticas</div></div>
+        <div class="profile-cruel-total"><span>PUNTOS CRU3L</span><b id="playerCruelPoints">—</b><small id="playerCruelRank">Posición general: —</small></div>
       </div>
-      <div class="profile-extra-stats" id="playerExtraStats"></div>
-    </div>
-    <div class="panel profile-match-panel">
-      <div class="profile-stats-heading"><div><span class="eyebrow">HISTORIAL</span><h3>Partidas recientes</h3></div><span class="profile-hint">Del juego seleccionado</span></div>
-      <div class="match-table-wrap">
-        <table class="match-table"><thead><tr><th>Partida</th><th>Resultado</th><th>Modo</th><th>Fecha</th></tr></thead><tbody id="playerMatchRows"><tr><td colspan="4">Selecciona un juego para consultar su historial.</td></tr></tbody></table>
+      <div class="profile-section-head"><span class="eyebrow">Perfil multijuego</span></div>
+      <div class="profile-game-picker" id="profileGamePicker">
+        <span class="profile-game-picker-label">CAMBIAR JUEGO</span>
+        <button class="profile-game-current" id="profileGameCurrent" type="button" onclick="toggleProfileGameMenu()"><span id="profileGameCurrentName">THE FINALS</span><span class="profile-game-chevron">⌄</span></button>
+        <div class="profile-game-options" id="profileGameOptions" hidden></div>
       </div>
+      <div class="panel profile-stats-panel">
+        <div class="profile-stats-heading"><div><span class="eyebrow" id="profileGameEyebrow">JUEGO</span><h3 id="profileSelectedGame">Estadísticas</h3></div><span class="result-game" id="profileGameStatus">DATOS DE DEMOSTRACIÓN</span></div>
+        <div class="detail-grid" id="playerStatsGrid"></div>
+        <div class="profile-extra-stats" id="playerExtraStats"></div>
+      </div>
+      <div class="panel profile-match-panel">
+        <div class="profile-stats-heading"><div><span class="eyebrow">Historial</span><h3>Partidas recientes</h3></div><span class="profile-hint">Del juego seleccionado</span></div>
+        <div class="match-table-wrap">
+          <table class="match-table"><thead><tr><th>Partida</th><th>Resultado</th><th>Modo</th><th>Fecha</th></tr></thead><tbody id="playerMatchRows"><tr><td colspan="4">Selecciona un juego para consultar su historial.</td></tr></tbody></table>
+        </div>
+      </div>
+      <p class="profile-data-note">Las cifras y partidas de esta vista son ejemplos de interfaz. Los datos reales aparecerán cuando conectemos las fuentes oficiales o compatibles de cada juego.</p>
     </div>
-    <p class="profile-data-note">Las cifras y partidas de esta vista son ejemplos de interfaz. Los datos reales aparecerán cuando conectemos las fuentes oficiales o compatibles de cada juego.</p>
   </section>
+
   <section id="detail" class="page">
-    <div class="detail-top"><div><div class="empty">GAME TRACKER / JUEGO</div><h2 id="detailTitle">Juego</h2></div><button class="back" onclick="showPage('games')">← Volver a juegos</button></div>
-    <div class="panel" id="globalTracker"><div id="finalsBoard" class="hidden"><span class="eyebrow">LEADERBOARD · THE FINALS</span><h3>Tabla mundial</h3>
-<div class="fb-bar"><select id="fbSeason" onchange="fbSeason()"></select><select id="fbMode" onchange="fbLoad()"></select><input id="fbName" type="search" placeholder="Buscar jugador o club..." oninput="fbPage=0;fbDraw()"></div>
-<div id="fbStatus" class="empty"></div><div class="fb-wrap"><table id="fbTable"></table></div><div class="fb-pager" id="fbPager"></div></div><div id="globalPlaceholder"><span class="eyebrow">RANKING MUNDIAL</span><h3>Estadísticas y posición global</h3><p class="empty">Aquí se mostrarán las estadísticas reales que la fuente de cada juego permita consultar y el ranking mundial correspondiente.</p><div class="detail-grid"><div class="detail-stat"><span>Rango actual</span><b>—</b></div><div class="detail-stat"><span>Victorias</span><b>—</b></div><div class="detail-stat"><span>Win rate</span><b>—</b></div><div class="detail-stat"><span>K/D o métrica disponible</span><b>—</b></div><div class="detail-stat"><span>Partidas</span><b>—</b></div><div class="detail-stat"><span>Posición global</span><b>—</b></div></div></div></div>
+    <div class="wrap">
+      <div class="detail-banner" id="detailBanner">
+        <img id="detailImg" src="" alt="">
+        <div>
+          <div><div class="crumb">GAME TRACKER / JUEGO</div><span id="detailStatus"></span><h2 id="detailTitle">Juego</h2></div>
+          <button class="back" onclick="showPage('games')">← Volver a juegos</button>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div class="panel" id="globalTracker"><div id="finalsBoard" class="hidden"><span class="eyebrow">Leaderboard · The Finals</span><h3>Tabla mundial</h3>
+<div class="fb-bar"><select id="fbSeason" onchange="fbSeason()" aria-label="Temporada"></select><select id="fbMode" onchange="fbLoad()" aria-label="Modo"></select><input id="fbName" type="search" placeholder="Buscar jugador o club…" oninput="fbPage=0;fbDraw()"></div>
+<div id="fbStatus" class="empty"></div><div class="fb-wrap"><table id="fbTable"></table></div><div class="fb-pager" id="fbPager"></div></div><div id="globalPlaceholder"><span class="eyebrow">Ranking mundial</span><h3>Estadísticas y posición global</h3><p class="empty">Aquí se mostrarán las estadísticas reales que la fuente de cada juego permita consultar y el ranking mundial correspondiente.</p><div class="detail-grid"><div class="detail-stat"><span>Rango actual</span><b>—</b></div><div class="detail-stat"><span>Victorias</span><b>—</b></div><div class="detail-stat"><span>Win rate</span><b>—</b></div><div class="detail-stat"><span>K/D o métrica disponible</span><b>—</b></div><div class="detail-stat"><span>Partidas</span><b>—</b></div><div class="detail-stat"><span>Posición global</span><b>—</b></div></div></div></div>
+      </div>
+    </div>
   </section>
+
   <section id="cruel" class="page">
-    <div class="detail-top"><div><div class="empty">CRU3L TRACKER</div><h2>Ranking CRU3L</h2></div></div>
-    <div class="panel"><span class="eyebrow">PUNTUACIÓN CRU3L</span><h3>Tu aporte al ranking general</h3><p class="empty">Los puntos que consigas en cada juego se sumarán a los de los demás juegos vinculados a tu perfil para calcular tu posición en el ranking CRU3L.</p><div class="detail-grid"><div class="detail-stat"><span>Puntos CRU3L totales</span><b>—</b></div><div class="detail-stat"><span>Posición en ranking CRU3L</span><b>—</b></div><div class="detail-stat"><span>Juegos vinculados</span><b>—</b></div></div></div>
+    <div class="wrap">
+      <div class="page-top"><div><span class="eyebrow">CRU3L Tracker</span><h2 class="page-title">Tu puntuación CRU3L</h2></div></div>
+      <div class="panel"><span class="eyebrow">Puntuación CRU3L</span><h3>Tu aporte al ranking general</h3><p class="empty">Los puntos que consigas en cada juego se sumarán a los de los demás juegos vinculados a tu perfil para calcular tu posición en el ranking CRU3L.</p><div class="detail-grid"><div class="detail-stat"><span>Puntos CRU3L totales</span><b>—</b></div><div class="detail-stat"><span>Posición en ranking CRU3L</span><b>—</b></div><div class="detail-stat"><span>Juegos vinculados</span><b>—</b></div></div></div>
+    </div>
   </section>
-  <footer>CRU3L TRACKER · PROTOTIPO VISUAL · Los resultados de búsqueda actuales son ficticios y solo demuestran la interfaz.</footer>
 </main>
+
+<div class="qv" id="quickView" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+  <div class="qv-backdrop" onclick="closeQuickView()"></div>
+  <div class="qv-card" id="qvCard">
+    <button class="qv-close" type="button" aria-label="Cerrar" onclick="closeQuickView()">✕</button>
+    <div class="qv-media"><img id="qvImg" src="" alt=""></div>
+    <div class="qv-body">
+      <span id="qvStatus"></span>
+      <span class="genre" id="qvGenre"></span>
+      <h3 id="qvTitle">Juego</h3>
+      <p class="empty" id="qvBlurb" style="margin:0"></p>
+      <ul class="qv-metrics" id="qvMetrics"></ul>
+      <div class="qv-feature" id="qvFeature"></div>
+      <button class="btn btn-primary" id="qvGo" type="button">Abrir tracker <span class="arr">→</span></button>
+    </div>
+  </div>
 </div>
+
+<footer><div class="wrap"><span>CRU3L TRACKER · Play. Track. Improve.</span><span>Prototipo visual · los resultados de búsqueda de jugadores son de demostración.</span></div></footer>
 
 <script>
 function tryNextBrandLogo(imgEl){
@@ -727,6 +549,9 @@ let pageAccent = DEFAULT_ACCENT;   // acento "de la pagina": morado, o el color 
 const GAMES_CONFIG = [
   {
     id: "valorant",
+    genre: "Shooter táctico",
+    blurb: "5v5 de precisión: rango competitivo, combate y agentes.",
+    live: false,
     name: "VALORANT",
     desc: "Rango · K/D · Win rate",
     color: "#9E1B24",
@@ -737,6 +562,9 @@ const GAMES_CONFIG = [
   },
   {
     id: "the-finals",
+    genre: "Arena shooter",
+    blurb: "Destrucción total por equipos. Tabla mundial actualizada cada 15 minutos.",
+    live: true,
     name: "THE FINALS",
     desc: "Rango · Eliminaciones · Victorias",
     color: "#FF2442",
@@ -748,6 +576,9 @@ const GAMES_CONFIG = [
   },
   {
     id: "fortnite",
+    genre: "Battle Royale",
+    blurb: "Construye, sobrevive y gana. Victorias, eliminaciones y partidas.",
+    live: false,
     name: "FORTNITE",
     desc: "Victorias · K/D · Partidas",
     color: "#00E5FF",
@@ -758,6 +589,9 @@ const GAMES_CONFIG = [
   },
   {
     id: "league-of-legends",
+    genre: "MOBA",
+    blurb: "Liga, LP y KDA de la Grieta del Invocador.",
+    live: false,
     name: "LEAGUE OF LEGENDS",
     desc: "Liga · LP · KDA",
     color: "#C89B3C",
@@ -768,6 +602,9 @@ const GAMES_CONFIG = [
   },
   {
     id: "deadlock",
+    genre: "Hero shooter",
+    blurb: "Almas, carriles y héroes: rango y victorias.",
+    live: false,
     name: "DEADLOCK",
     desc: "Rango · Almas · Victorias",
     color: "#14B8A6",
@@ -947,34 +784,164 @@ function handleCardImageError(imgEl, gameName){
   mediaWrap.appendChild(fallback);
 }
 
+function jsq(v){return String(v).replace(/\\/g,"\\\\").replace(/'/g,"\\'")}
+function statusPill(g){return g.live?'<span class="pill live">En vivo</span>':'<span class="pill soon">Próximamente</span>'}
 function card(g, idx = 0){
   const delay = Math.min(idx * 75, 450);
+  const n = jsq(g.name);
   return `
-    <article
-      class="game scroll-reveal"
-      style="--game-color:${esc(g.color)};--stagger-delay:${delay}ms"
-      tabindex="0"
-      role="button"
-      aria-label="Abrir ${esc(g.name)}"
-      data-game-name="${esc(g.name)}"
-      onclick="openGame('${g.name.replace(/'/g,"\\'")}')"
-      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGame('${g.name.replace(/'/g,"\\'")}')}"
-    >
+    <article class="game scroll-reveal" style="--game-color:${esc(g.color)};--stagger-delay:${delay}ms" tabindex="0" role="button"
+      aria-label="Abrir ${esc(g.name)}" data-game-name="${esc(g.name)}"
+      onclick="openGame('${n}')"
+      onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openGame('${n}')}">
       ${g.tag ? `<span class="tag">${esc(g.tag)}</span>` : ""}
+      <span class="card-status">${statusPill(g)}</span>
       <div class="game-media">
-        <img
-          src="${esc(g.cardImage)}"
-          alt="${esc(g.name)}"
-          loading="lazy"
-          onerror="handleCardImageError(this, '${g.name.replace(/'/g,"\\'")}')"
-        >
+        <img src="${esc(g.cardImage)}" alt="" loading="lazy" onerror="handleCardImageError(this, '${n}')">
       </div>
+      <button class="quick" type="button" aria-label="Vista rápida de ${esc(g.name)}" onclick="event.stopPropagation();openQuickView('${n}')"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Vista rápida</span></button>
       <div class="game-info">
-        <div><strong>${esc(g.name)}</strong><small>${esc(g.desc)}</small></div>
-        <span class="arrow">→</span>
+        <div><span class="genre">${esc(g.genre||'')}</span><strong>${esc(g.name)}</strong><small>${esc(g.desc)}</small></div>
+        <span class="arrow" aria-hidden="true">→</span>
       </div>
     </article>
   `;
+}
+
+/* 3D tilt + glare following the pointer */
+function bindTilt(){
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.matchMedia("(hover: hover)").matches) return;
+  document.querySelectorAll(".game:not([data-tilt])").forEach(el => {
+    el.dataset.tilt = "1";
+    el.addEventListener("pointermove", e => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.classList.add("tilting");
+      el.style.setProperty("--ry", ((x - .5) * 10).toFixed(2) + "deg");
+      el.style.setProperty("--rx", ((.5 - y) * 10).toFixed(2) + "deg");
+      el.style.setProperty("--gx", (x * 100) + "%");
+      el.style.setProperty("--gy", (y * 100) + "%");
+    });
+    el.addEventListener("pointerleave", () => {
+      el.classList.remove("tilting");
+      el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg");
+    });
+  });
+}
+
+/* Featured carousel */
+const FEAT_MS = 6500;
+let featIdx = 0, featTimer = null;
+function renderFeatured(){
+  const slides = document.getElementById("featSlides"), thumbs = document.getElementById("featThumbs");
+  if (!slides) return;
+  document.getElementById("featStage").style.setProperty("--feat-ms", FEAT_MS + "ms");
+  slides.innerHTML = games.map((g, i) => `
+    <div class="feat-slide" data-i="${i}" aria-hidden="true">
+      <img src="${esc(g.cardImage)}" alt="" ${i ? 'loading="lazy"' : ""}>
+      <div class="feat-copy">
+        <div>${statusPill(g)}</div>
+        <h2>${esc(g.name)}</h2>
+        <p>${esc(g.blurb || g.desc)}</p>
+        <div class="feat-actions">
+          <button class="btn btn-primary" type="button" onclick="openGame('${jsq(g.name)}')">Ver tracker <span class="arr">→</span></button>
+          <button class="btn btn-ghost" type="button" onclick="openQuickView('${jsq(g.name)}')">Vista rápida</button>
+        </div>
+      </div>
+    </div>`).join("");
+  thumbs.innerHTML = games.map((g, i) => `
+    <button class="feat-thumb" type="button" role="tab" aria-label="${esc(g.name)}" onclick="goFeatured(${i}, true)">
+      <img src="${esc(g.cardImage)}" alt="" loading="lazy"><span class="bar"></span>
+    </button>`).join("");
+  const stage = document.getElementById("featStage");
+  stage.addEventListener("pointerenter", () => { stage.classList.add("paused"); clearTimeout(featTimer); });
+  stage.addEventListener("pointerleave", () => { stage.classList.remove("paused"); goFeatured(featIdx); });
+  let sx = null;
+  stage.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener("touchend", e => {
+    if (sx == null) return;
+    const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) goFeatured((featIdx + (dx < 0 ? 1 : -1) + games.length) % games.length, true);
+  });
+  goFeatured(0);
+}
+function goFeatured(i, user){
+  featIdx = i;
+  document.querySelectorAll(".feat-slide").forEach((el, j) => { el.classList.toggle("active", j === i); el.setAttribute("aria-hidden", j === i ? "false" : "true"); });
+  document.querySelectorAll(".feat-thumb").forEach((el, j) => {
+    el.classList.remove("active"); void el.offsetWidth;
+    el.classList.toggle("active", j === i); el.setAttribute("aria-selected", j === i);
+  });
+  if (document.getElementById("home").classList.contains("active")) { pageAccent = games[i].color; setAccentColor(pageAccent); }
+  clearTimeout(featTimer);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!document.getElementById("featStage").classList.contains("paused") || user)
+    featTimer = setTimeout(() => goFeatured((featIdx + 1) % games.length), FEAT_MS);
+}
+
+/* Ticker + genre chips */
+function renderTicker(){
+  const t = document.getElementById("tickerTrack"); if (!t) return;
+  const words = games.map(g => g.name).concat(["PLAY", "TRACK", "IMPROVE"]);
+  const row = words.map(w => `<span>${esc(w)}</span>`).join("");
+  t.innerHTML = row + row + row + row;
+}
+let activeGenre = "Todos";
+function renderChips(){
+  const box = document.getElementById("genreChips"); if (!box) return;
+  const genres = ["Todos", ...new Set(games.map(g => g.genre).filter(Boolean))];
+  box.innerHTML = genres.map(g => `<button type="button" class="chip ${g === activeGenre ? "active" : ""}" aria-pressed="${g === activeGenre}" onclick="setGenre('${jsq(g)}')">${esc(g)}</button>`).join("");
+}
+function setGenre(g){
+  activeGenre = g; renderChips();
+  const list = g === "Todos" ? games : games.filter(x => x.genre === g);
+  document.getElementById("homeGames").innerHTML = list.map((x, i) => card(x, i)).join("");
+  bindGameHoverListeners(); bindTilt(); initScrollAnimations();
+}
+
+/* Quick view modal */
+let qvLastFocus = null;
+function openQuickView(name){
+  const g = GAMES_CONFIG.find(x => x.name === name); if (!g) return;
+  qvLastFocus = document.activeElement;
+  document.getElementById("qvImg").src = g.cardImage;
+  document.getElementById("qvTitle").textContent = g.name;
+  document.getElementById("qvGenre").textContent = g.genre || "";
+  document.getElementById("qvGenre").style.setProperty("--game-color", g.color);
+  document.getElementById("qvStatus").innerHTML = statusPill(g);
+  document.getElementById("qvBlurb").textContent = g.blurb || "";
+  document.getElementById("qvMetrics").innerHTML = String(g.desc).split("·").map(m => `<li>${esc(m.trim())}</li>`).join("");
+  document.getElementById("qvFeature").innerHTML = g.live
+    ? "<span>📊</span><div><b>Leaderboard mundial disponible.</b><br>Todas las temporadas y modos, con buscador de jugadores y clubes.</div>"
+    : "<span>⏳</span><div><b>Tracker en preparación.</b><br>Mostraremos estadísticas reales cuando conectemos una fuente oficial o compatible.</div>";
+  const go = document.getElementById("qvGo");
+  go.onclick = () => { closeQuickView(); openGame(g.name); };
+  setAccentColor(g.color);
+  const qv = document.getElementById("quickView");
+  qv.classList.add("open");
+  document.body.style.overflow = "hidden";
+  setTimeout(() => go.focus(), 50);
+}
+function closeQuickView(){
+  const qv = document.getElementById("quickView");
+  if (!qv.classList.contains("open")) return;
+  qv.classList.remove("open");
+  document.body.style.overflow = "";
+  setAccentColor(pageAccent);
+  if (qvLastFocus && qvLastFocus.focus) qvLastFocus.focus();
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeQuickView();
+  if (e.key === "Tab" && document.getElementById("quickView").classList.contains("open")) {
+    const f = [...document.querySelectorAll("#qvCard button")];
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+function focusPlayerSearch(){
+  if (!document.getElementById("home").classList.contains("active")) showPage("home");
+  setTimeout(() => { const i = document.getElementById("playerSearch"); i.scrollIntoView({ behavior: "smooth", block: "center" }); i.focus({ preventScroll: true }); }, 80);
 }
 
 function bindGameHoverListeners(){
@@ -1051,6 +1018,7 @@ function render(){
   document.getElementById('homeGames').innerHTML = games.map((g, i) => card(g, i)).join('');
   document.getElementById('allGames').innerHTML = games.map((g, i) => card(g, i)).join('');
   bindGameHoverListeners();
+  bindTilt();
   initScrollAnimations();
 }
 
@@ -1060,6 +1028,7 @@ function showPage(id){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
   if(id!=='detail')pageAccent=DEFAULT_ACCENT;
   setActiveGameTheme(null);
+  if(id==='home'&&games[featIdx])setAccentColor(games[featIdx].color);
   if(id==='home')document.querySelectorAll('#home .scroll-reveal').forEach(el=>{el.classList.remove('revealed');el.classList.add('reveal-pending')});
   window.scrollTo({top:0,behavior:'smooth'});
   setTimeout(initScrollAnimations, 60);
@@ -1068,6 +1037,7 @@ function showPage(id){
 function openGame(name){
   document.getElementById('detailTitle').textContent=name;
   const matchedGame = GAMES_CONFIG.find(g => g.name === name);
+  if(matchedGame){const im=document.getElementById('detailImg');im.style.animation='none';im.src=matchedGame.cardImage;void im.offsetWidth;im.style.animation='';document.getElementById('detailStatus').innerHTML=statusPill(matchedGame);}
   pageAccent = matchedGame ? matchedGame.color : DEFAULT_ACCENT;
   setAccentColor(pageAccent);
   const fin=name==='THE FINALS';
@@ -1084,6 +1054,7 @@ document.getElementById('search').addEventListener('input',e=>{
   const filtered = games.filter(g=>g.name.toLowerCase().includes(q));
   document.getElementById('allGames').innerHTML = filtered.map((g, i) => card(g, i)).join('');
   bindGameHoverListeners();
+  bindTilt();
   initScrollAnimations();
 });
 
@@ -1141,7 +1112,7 @@ function fbDraw(){
 
 let sfxOn=true,sfxCtx=null,sfxBuf=null,sfxLast=0;
 try{sfxOn=localStorage.getItem('sfx')!=='off'}catch(e){}
-const SFX_SEL='nav button,.game,.back,.primary,.hero button,.filter-toggle,.tracker-tab,.fb-pager button,.profile-game-current,.profile-game-option,.player-result';
+const SFX_SEL='.feat-thumb,.chip,.quick,.btn,.icon-btn,.cta-btn,.brand,nav button,.game,.back,.primary,.hero button,.filter-toggle,.tracker-tab,.fb-pager button,.profile-game-current,.profile-game-option,.player-result';
 function sfxInit(){
   if(sfxCtx)return;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -1166,7 +1137,7 @@ function sfxPop(){
   g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.1,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);
   o.connect(g);g.connect(sfxCtx.destination);o.start(t);o.stop(t+0.14);
 }
-function sfxLabel(){document.getElementById('sfxBtn').textContent='SONIDO: '+(sfxOn?'ON':'OFF')}
+function sfxLabel(){const b=document.getElementById('sfxBtn');b.classList.toggle('on',sfxOn);b.setAttribute('aria-pressed',sfxOn);document.getElementById('sfxText').textContent=sfxOn?'Sonido':'Silencio'}
 function sfxToggle(){
   sfxOn=!sfxOn;try{localStorage.setItem('sfx',sfxOn?'on':'off')}catch(e){}
   sfxLabel();sfxInit();if(sfxCtx&&sfxCtx.state==='suspended')sfxCtx.resume();if(sfxOn&&sfxCtx.state==='running')sfxPop();
@@ -1184,6 +1155,9 @@ initBackgroundLogos();
 renderFilterMenu();
 sfxLabel();
 render();
+renderFeatured();
+renderTicker();
+renderChips();
 </script>
 </body>
 </html>
