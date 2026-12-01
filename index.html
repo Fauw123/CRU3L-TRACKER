@@ -627,8 +627,10 @@ function hexToRgb(hex) {
   return `${(num >> 16) & 255},${(num >> 8) & 255},${num & 255}`;
 }
 
-function setAccentColor(hexColor) {
-  const color = hexColor || DEFAULT_ACCENT;
+// La identidad CRU3L es morado + negro: la interfaz siempre usa el morado.
+// El color de cada juego solo se usa dentro de su propia tarjeta (--game-color).
+function setAccentColor() {
+  const color = DEFAULT_ACCENT;
   document.documentElement.style.setProperty("--accent", color);
   document.documentElement.style.setProperty("--accent-rgb", hexToRgb(color));
 }
