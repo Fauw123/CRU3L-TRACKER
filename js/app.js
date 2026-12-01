@@ -324,7 +324,8 @@ function bindTilt(){
     el.dataset.tilt = "1";
     el.addEventListener("pointermove", e => {
       const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      const cl = v => Math.min(1, Math.max(0, v));
+      const x = cl((e.clientX - r.left) / r.width), y = cl((e.clientY - r.top) / r.height);
       el.classList.add("tilting");
       el.style.setProperty("--ry", ((x - .5) * 10).toFixed(2) + "deg");
       el.style.setProperty("--rx", ((.5 - y) * 10).toFixed(2) + "deg");
