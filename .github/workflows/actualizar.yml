@@ -28,7 +28,7 @@ jobs:
       - name: Armar el sitio
         run: |
           mkdir _site
-          cp index.html logo-cruel.png _site/
+          cp -r index.html logo-cruel.png css js img _site/
           cp -r data _site/data
 
       - uses: actions/configure-pages@v5
