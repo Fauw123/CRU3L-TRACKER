@@ -51,7 +51,7 @@ const GAMES_CONFIG = [
     color: "#00E5FF",
     cardImage: "img/games/fortnite.webp",
     bgLogo: "img/logos/fortnite.webp",
-    bgBase: "light",   // logo negro: se invierte y se le quita el fondo
+    bgBase: "clear",   // logo negro: se invierte y se le quita el fondo
     bgScale: 1
   },
   {
@@ -70,8 +70,9 @@ const GAMES_CONFIG = [
   {
     id: "deadlock",
     genre: "Hero shooter",
+    genres: ["Hero shooter", "MOBA"],
     blurb: "Almas, carriles y héroes: rango y victorias.",
-    live: false,
+    live: true,
     name: "DEADLOCK",
     desc: "Rango · Almas · Victorias",
     color: "#14B8A6",
@@ -100,7 +101,7 @@ const GAMES_CONFIG = [
     live: false,
     name: "APEX LEGENDS",
     desc: "Rango · Kills · Daño",
-    color: "#DA292A",
+    color: "#A3E635",
     cardImage: "img/games/apex-legends.webp",
     bgLogo: "img/logos/apex-legends.webp",
     bgBase: "clear",
@@ -116,7 +117,7 @@ const GAMES_CONFIG = [
     color: "#FF5A1F",
     tag: "NUEVO",
     cardImage: "img/games/battlefield-redsec.webp",
-    bgLogo: "img/logos/battlefield-redsec.webp",
+    bgLogo: "img/logos/battlefield-redsec.svg",
     bgBase: "clear",
     bgScale: 1
   }
@@ -168,7 +169,7 @@ function setActiveGameTheme(gameObj) {
 function renderFilterMenu() {
   const menu = document.getElementById("gameFilterMenu");
   if (!menu) return;
-  menu.innerHTML = `<strong>FILTRAR RESULTADOS POR JUEGO</strong>` + GAMES_CONFIG.map(g => `
+  menu.innerHTML = `<strong>FILTRAR RESULTADOS POR JUEGO</strong><div class="filter-bulk"><button type="button" onclick="setAllGameFilters(true)">Marcar todos</button><button type="button" onclick="setAllGameFilters(false)">Desmarcar todos</button></div>` + GAMES_CONFIG.map(g => `
     <label class="filter-option"><input type="checkbox" value="${esc(g.name)}" checked onchange="searchPlayers()"> ${esc(g.name)}</label>
   `).join("");
 }
@@ -294,6 +295,7 @@ function handleCardImageError(imgEl, gameName){
 }
 
 function jsq(v){return String(v).replace(/\\/g,"\\\\").replace(/'/g,"\\'")}
+function genresOf(g){return g.genres||(g.genre?[g.genre]:[])}
 function statusPill(g){return g.live?'<span class="pill live">En vivo</span>':'<span class="pill soon">Próximamente</span>'}
 function card(g, idx = 0){
   const delay = Math.min(idx * 75, 450);
@@ -310,7 +312,7 @@ function card(g, idx = 0){
       </div>
       <button class="quick" type="button" aria-label="Vista rápida de ${esc(g.name)}" onclick="event.stopPropagation();openQuickView('${n}')"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Vista rápida</span></button>
       <div class="game-info">
-        <div><span class="genre">${esc(g.genre||'')}</span><strong>${esc(g.name)}</strong><small>${esc(g.desc)}</small></div>
+        <div><span class="genre">${esc(genresOf(g).join(" · "))}</span><strong>${esc(g.name)}</strong><small>${esc(g.desc)}</small></div>
         <span class="arrow" aria-hidden="true">→</span>
       </div>
     </article>
@@ -405,12 +407,12 @@ function renderTicker(){
 let activeGenre = "Todos";
 function renderChips(){
   const box = document.getElementById("genreChips"); if (!box) return;
-  const genres = ["Todos", ...new Set(games.map(g => g.genre).filter(Boolean))];
+  const genres = ["Todos", ...new Set(games.flatMap(genresOf))];
   box.innerHTML = genres.map(g => `<button type="button" class="chip ${g === activeGenre ? "active" : ""}" aria-pressed="${g === activeGenre}" onclick="setGenre('${jsq(g)}')">${esc(g)}</button>`).join("");
 }
 function setGenre(g){
   activeGenre = g; renderChips();
-  const list = g === "Todos" ? games : games.filter(x => x.genre === g);
+  const list = g === "Todos" ? games : games.filter(x => genresOf(x).includes(g));
   document.getElementById("homeGames").innerHTML = list.map((x, i) => card(x, i)).join("");
   bindGameHoverListeners(); bindTilt(); initScrollAnimations();
 }
@@ -422,7 +424,7 @@ function openQuickView(name){
   qvLastFocus = document.activeElement;
   document.getElementById("qvImg").src = g.cardImage;
   document.getElementById("qvTitle").textContent = g.name;
-  document.getElementById("qvGenre").textContent = g.genre || "";
+  document.getElementById("qvGenre").textContent = genresOf(g).join(" · ");
   document.getElementById("qvGenre").style.setProperty("--game-color", g.color);
   document.getElementById("qvStatus").innerHTML = statusPill(g);
   document.getElementById("qvBlurb").textContent = g.blurb || "";
@@ -557,10 +559,13 @@ function openGame(name){
   setAccentColor(pageAccent);
   const fin=name==='THE FINALS';
   document.getElementById('finalsBoard').classList.toggle('hidden',!fin);
-  document.getElementById('globalPlaceholder').classList.toggle('hidden',fin);
+  const dl=name==='DEADLOCK';
+  document.getElementById('deadlockBoard').classList.toggle('hidden',!dl);
+  document.getElementById('globalPlaceholder').classList.toggle('hidden',fin||dl);
   showPage('detail');
   if(matchedGame) setAccentColor(matchedGame.color);
   if(fin&&!fbList.length)fbInit();
+  if(dl&&!dlIndex.length)dlInit();
 }
 
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
@@ -745,4 +750,60 @@ async function openFinalsPlayer(name){
   const wait = () => new Promise(r => setTimeout(r, 120));
   for (let i = 0; i < 40 && !fbRows.length; i++) await wait();
   fbPage = 0; fbDraw();
+}
+
+function setAllGameFilters(on){
+  document.querySelectorAll('#gameFilterMenu input[type="checkbox"]').forEach(c => c.checked = on);
+  searchPlayers();
+}
+
+/* ---------- Deadlock leaderboard ---------- */
+let dlIndex = [], dlRows = [], dlPage = 0, dlRegion = null;
+async function dlInit(){
+  const st = document.getElementById("dlStatus");
+  if (!window.DEADLOCK_INDEX) {
+    try { await fbScript("data/deadlock/index.js"); }
+    catch (e) { st.textContent = "Todavía no hay datos. Corre descargar_deadlock.py y vuelve a abrir esta página."; return; }
+  }
+  dlIndex = window.DEADLOCK_INDEX || [];
+  document.getElementById("dlRegions").innerHTML = dlIndex.map(r =>
+    `<button type="button" role="tab" data-r="${esc(r.id)}" onclick="dlLoad('${jsq(r.id)}')">${esc(r.region)}</button>`).join("");
+  if (dlIndex.length) dlLoad(dlIndex[0].id);
+}
+async function dlLoad(id){
+  dlRegion = id; dlPage = 0;
+  document.querySelectorAll("#dlRegions button").forEach(b => { const on = b.dataset.r === id; b.classList.toggle("active", on); b.setAttribute("aria-selected", on); });
+  const st = document.getElementById("dlStatus");
+  window.DEADLOCK_DATA = window.DEADLOCK_DATA || {};
+  if (!window.DEADLOCK_DATA[id]) {
+    st.textContent = "Cargando…";
+    document.getElementById("dlTable").innerHTML = "<tbody>" + Array.from({length: 8}, () => '<tr class="skel-row"><td colspan="3"><span></span></td></tr>').join("") + "</tbody>";
+    try { await fbScript("data/deadlock/" + id + ".js"); }
+    catch (e) { dlRows = []; dlDraw(); st.textContent = "No se pudo cargar esta región."; return; }
+  }
+  dlRows = window.DEADLOCK_DATA[id] || [];
+  dlDraw();
+}
+function dlHeroes(ids){
+  const names = window.DEADLOCK_HEROES || {};
+  const list = (ids || []).map(i => names[String(i)]).filter(Boolean);
+  return list.length ? list.map(n => `<span class="hero-chip">${esc(n)}</span>`).join("") : "—";
+}
+function dlDraw(){
+  const q = document.getElementById("dlName").value.trim().toLowerCase();
+  const rows = q ? dlRows.filter(r => String(r.name).toLowerCase().includes(q)) : dlRows;
+  const size = 100, pages = Math.max(1, Math.ceil(rows.length / size));
+  dlPage = Math.max(0, Math.min(dlPage, pages - 1));
+  const slice = rows.slice(dlPage * size, dlPage * size + size);
+  const hasHeroes = Object.keys(window.DEADLOCK_HEROES || {}).length > 0;
+  document.getElementById("dlTable").innerHTML = rows.length
+    ? "<thead><tr><th>#</th><th>Jugador</th>" + (hasHeroes ? "<th>Héroes principales</th>" : "") + "</tr></thead><tbody>" +
+      slice.map(r => `<tr class="${r.rank <= 3 ? "fb-top" : ""}"><td>${esc(r.rank)}</td><td>${esc(r.name)}</td>${hasHeroes ? `<td>${dlHeroes(r.heroes)}</td>` : ""}</tr>`).join("") + "</tbody>"
+    : "";
+  const upd = window.DEADLOCK_UPDATED ? " · actualizado " + window.DEADLOCK_UPDATED : "";
+  document.getElementById("dlStatus").textContent = rows.length.toLocaleString("es") + " jugadores" + (rows.length ? "" : " · sin resultados") + upd;
+  const dis = n => n ? "" : " disabled";
+  document.getElementById("dlPager").innerHTML = rows.length > size
+    ? `<button class="back" onclick="dlPage=0;dlDraw()"${dis(dlPage)}>« Primera</button><button class="back" onclick="dlPage--;dlDraw()"${dis(dlPage)}>←</button>Página ${dlPage + 1} de ${pages}<button class="back" onclick="dlPage++;dlDraw()"${dis(dlPage < pages - 1)}>→</button><button class="back" onclick="dlPage=${pages - 1};dlDraw()"${dis(dlPage < pages - 1)}>Última »</button>`
+    : "";
 }

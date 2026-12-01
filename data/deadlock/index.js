@@ -1,0 +1,1 @@
+window.DEADLOCK_INDEX=[{"id": "europe", "region": "Europa"}, {"id": "namerica", "region": "Norteamérica"}, {"id": "samerica", "region": "Sudamérica"}, {"id": "asia", "region": "Asia"}, {"id": "oceania", "region": "Oceanía"}];window.DEADLOCK_HEROES={};window.DEADLOCK_UPDATED="2026-12-01 04:34 UTC";

@@ -25,6 +25,10 @@ jobs:
       - name: Bajar la temporada actual de The Finals
         run: python3 descargar_finals.py
 
+      - name: Bajar el leaderboard de Deadlock
+        run: python3 descargar_deadlock.py
+        continue-on-error: true
+
       - name: Armar el sitio
         run: |
           mkdir _site
